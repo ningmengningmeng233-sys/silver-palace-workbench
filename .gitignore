@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Runtime / Local User Config
+data/platform_config.json
+data/*.bak
+*.log
+
+# PyInstaller build outputs
+build/
+dist/
+_internal/
+*.spec

@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白银之城 数值测试与实时调参工作台 v3.0</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT FIXED SIDEBAR (240px) ==================== -->
+    <aside id="app-sidebar" class="sidebar" aria-label="主工作区导航">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <polyline points="3 7 12 12 21 7"></polyline>
+            <line x1="12" y1="22" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">白银之城数值工作台</div>
+          <div class="brand-meta">SPProject · v3.0 源码强化版</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="数值功能模块">
+        <div class="nav-group-label">核心调参与验证</div>
+
+        <button type="button" class="nav-item active" data-view="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>核心数值总控</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="droprate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1"></circle>
+            <circle cx="15.5" cy="8.5" r="1"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="8.5" cy="15.5" r="1"></circle>
+            <circle cx="15.5" cy="15.5" r="1"></circle>
+          </svg>
+          <span>爆率与概率测试</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="skills">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>技能倍率与物理底层</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="compare">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="18" rx="1.5"></rect>
+          </svg>
+          <span>A/B 方案比对与验算</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="gamedb">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>角色养成与配表百科</span>
+          <span class="nav-badge" id="nav-badge-gamedb">21+175</span>
+        </button>
+
+        <div class="nav-group-label">底层内存与引擎网关</div>
+
+        <button type="button" class="nav-item" data-view="matrix">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          <span>全 309 项底层属性</span>
+          <span class="nav-badge">309</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="memscan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="15" y1="1" x2="15" y2="4"></line>
+            <line x1="9" y1="20" x2="9" y2="23"></line>
+            <line x1="15" y1="20" x2="15" y2="23"></line>
+            <line x1="20" y1="9" x2="23" y2="9"></line>
+            <line x1="20" y1="15" x2="23" y2="15"></line>
+            <line x1="1" y1="9" x2="4" y2="9"></line>
+            <line x1="1" y1="15" x2="4" y2="15"></line>
+          </svg>
+          <span>底层内存扫描直改</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="console">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>控制台 / GM / 快照</span>
+          <span class="nav-badge">456</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+<div class="sidebar-status-line">
+          <span>当前激活方案槽</span>
+          <strong id="side-ab-slot" class="mono">自由调参</strong>
+        </div>
+        <div class="sidebar-status-line">
+          <span>60Hz 内存锁定项</span>
+          <strong id="side-lock-count" class="mono">0</strong>
+        </div>
+        <button type="button" class="btn btn-sm btn-success" onclick="launchMockSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>启动 1:1 演练沙盒</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="main-column">
+      <!-- Sticky Top Header (56px) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm btn-ghost mobile-nav-btn" aria-label="切换侧边导航" onclick="toggleMobileSidebar()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div id="conn-badge" class="status-pill offline" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="conn-text">检测进程桥连接中...</span>
+          </div>
+
+          <div class="entity-select-wrap">
+            <label for="entity-select">当前实体</label>
+            <select id="entity-select" aria-label="选择当前调参实体"></select>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+<div class="quick-jump">
+            <div class="quick-jump-input-wrap">
+              <svg class="quick-jump-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="global-search-input" class="sr-only">快速搜索并跳转角色、Boss、属性、GM指令或控制台变量</label>
+              <input
+                type="search"
+                id="global-search-input"
+                placeholder="快速跳转角色 / Boss / 属性 / GM..."
+                autocomplete="off"
+              />
+              <span class="kbd-hint" aria-hidden="true">Ctrl+K</span>
+            </div>
+            <div id="quick-jump-menu" class="quick-jump-menu" role="listbox" aria-label="快速跳转搜索结果"></div>
+          </div>
+
+          <button type="button" class="btn btn-sm" onclick="refreshAll(true)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>刷新</span>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="btn btn-sm" onclick="toggleTheme()" aria-label="切换浅色或深色主题">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span id="theme-toggle-label">浅色</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Runtime Process & Telemetry Sub-bar -->
+      <div class="process-bar" role="region" aria-label="客户端连接与实时遥测栏">
+        <div class="process-group">
+          <div class="process-select-wrap">
+            <label for="process-select">目标进程</label>
+            <select id="process-select" aria-label="选择要连接的目标游戏进程">
+              <option value="auto">自动侦测主客户端 (SilverPalaceClient-Win64-Shipping.exe)</option>
+            </select>
+          </div>
+          <span class="tele-inline">世界时钟 <strong id="tele-world-state">--</strong></span>
+          <span class="tele-inline">实机命中 <strong id="tele-hit">--</strong></span>
+          <span class="tele-inline">实时 DPS <strong id="tele-dps">--</strong></span>
+          <span class="tele-inline">全局流速 <strong id="tele-gtd">1.00x</strong></span>
+          <span class="tele-inline">锁定项 <strong id="tele-locks">0</strong></span>
+        </div>
+
+        <div class="process-group">
+          <button type="button" class="btn btn-sm btn-primary" onclick="attachRealGame()">连接实机客户端</button>
+          <button type="button" id="btn-auto-watch" class="btn btn-sm btn-subtle" onclick="toggleAutoWatch()">自动侦测: 开</button>
+          <button type="button" class="btn btn-sm" onclick="wakeOfficialLauncher()">唤起官方启动器</button>
+          <button type="button" class="btn btn-sm" onclick="launchRealGame()">直接拉起 (-Windowed)</button>
+          <button type="button" class="btn btn-sm btn-success" onclick="launchMockSandbox()">1:1 沙盒靶机</button>
+          <button type="button" id="btn-stop-mock" class="btn btn-sm btn-danger" hidden onclick="stopMockSandbox()">停止靶机</button>
+          <button type="button" class="btn btn-sm" onclick="rescanMemory()">重扫场景实体</button>
+          <button type="button" class="btn btn-sm btn-warning" onclick="syncStagedToLive()">同步暂存改值</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetCurrentEntity(false)">还原角色</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetCurrentEntity(true)">全量复位</button>
+        </div>
+      </div>
+
+      <!-- ==================== MAIN CONTENT CANVAS ==================== -->
+      <main class="workspace-canvas">
+
+        <!-- ================================================================
+             WORKSPACE 1: OVERVIEW (核心数值总控)
+             ================================================================ -->
+        <section id="view-overview" class="workspace-pane active" aria-labelledby="title-overview">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-overview" class="workspace-title">核心数值总控</h1>
+              <p class="workspace-subtitle">直调核心攻击、独立乘区、暴击穿防、流速冷却与无敌机制，支持 60Hz 内存帧锁与 A/B 实时切换。</p>
+            </div>
+          </div>
+
+          <!-- Top 4 KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>单次期望伤害</span>
+                <span class="tag tag-accent" id="kpi-hit-source">期望估算</span>
+              </div>
+              <div id="kpi-hit-dmg" class="kpi-value">--</div>
+              <div id="kpi-hit-meta" class="kpi-meta">基准普攻倍率 × 全独立乘区折算</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>实时秒伤 DPS</span>
+                <span class="tag tag-success" id="kpi-dps-spd">1.00x 流速</span>
+              </div>
+              <div id="kpi-dps" class="kpi-value">--</div>
+              <div id="kpi-dps-meta" class="kpi-meta">含攻速倍率与时间膨胀系数</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>模拟击杀耗时 TTK</span>
+                <span class="tag">Lv.90 标准 Boss</span>
+              </div>
+              <div id="kpi-ttk" class="kpi-value">--</div>
+              <div id="kpi-ttk-meta" class="kpi-meta">目标生命 1,200,000 / 防御 1,200</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>传说综合爆率 &amp; 锁定项数</span>
+                <span class="tag tag-warning" id="kpi-locks-tag">0 项锁定</span>
+              </div>
+              <div id="kpi-drop-locks" class="kpi-value">--</div>
+              <div id="kpi-drop-meta" class="kpi-meta">Boss 金色传说爆率 × 全局倍率</div>
+            </div>
+          </div>
+
+          <!-- A/B Quick Switch Bar -->
+          <div class="ab-strip" role="region" aria-label="A/B 方案快捷切换条">
+            <div class="ab-strip-left">
+              <span class="ab-slot-indicator" id="ab-status-text">A/B 实验槽：未激活</span>
+              <button type="button" class="btn btn-sm" onclick="captureAbSlot('A')">记录为基线 A</button>
+              <button type="button" class="btn btn-sm" onclick="captureAbSlot('B')">记录为方案 B</button>
+              <div class="segmented" role="group" aria-label="实时切换生效方案">
+                <button type="button" id="btn-act-a" class="seg-btn" onclick="activateAbSlot('A')">实时切换生效: 方案 A</button>
+                <button type="button" id="btn-act-b" class="seg-btn" onclick="activateAbSlot('B')">方案 B</button>
+              </div>
+            </div>
+            <div class="ab-strip-right">
+              <button type="button" class="btn btn-sm btn-subtle" onclick="jumpToAbReport()">跳转到 A/B 深度对比报告</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="resetAllPlatformDefaults()">一键还原默认值</button>
+            </div>
+          </div>
+
+          <!-- v3.0 Live Shipping Subsystems: Team Resources, Chain Window, Mount Stamina & Crowd Control -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">实机队伍资源、连携窗口与场内控怪总控</h2>
+                <p class="card-desc">直连 Shipping 二进制 RVA 内存子系统：USPTeamResourcesManager · USPCharacterContainer · UVehicleGameplayUnit_Stamina</p>
+              </div>
+              <div class="workspace-actions">
+                <span id="rt-mode-badge" class="tag tag-accent">RVA 子系统就绪</span>
+                <button type="button" class="btn btn-sm" onclick="loadRuntimeSystems(true)">刷新实机子系统</button>
+              </div>
+            </div>
+
+            <div class="runtime-tele-bar" aria-live="polite">
+              <span class="runtime-tele-item">USPTeamResourcesManager 小队体力 <strong id="rt-team-stamina">--</strong></span>
+              <span class="runtime-tele-item">追击冷却 <strong id="rt-pursuit-cd">--</strong></span>
+              <span class="runtime-tele-item">坐骑耐力 <strong id="rt-horse-stamina">--</strong></span>
+              <span class="runtime-tele-item">飞马耐力 <strong id="rt-flying-stamina">--</strong></span>
+              <span class="runtime-tele-item">角色容器 / 弹药仓 <strong id="rt-containers">--</strong></span>
+              <span class="runtime-tele-item">活跃战斗配表 <strong id="rt-datatables">--</strong></span>
+            </div>
+
+            <div class="runtime-toggles-grid">
+              <div class="toggle-row">
+                <div class="ctrl-title-wrap">
+                  <div class="ctrl-name">无限小队体力 &amp; 追击零冷却</div>
+                  <div class="ctrl-sub" id="rt-sub-stamina">USPTeamResourcesManager(+0x158) Key=4 TeamStamina · 维持满体力与追击零冷却</div>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="sw-rt-team-stamina" class="switch-input" onchange="setRuntimeSystemFlag('infinite_team_stamina', this.checked)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">开启无限小队体力与追击零冷却</span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="ctrl-title-wrap">
+                  <div class="ctrl-name">无条件触发连携技 &amp; 支援技窗口</div>
+                  <div class="ctrl-sub">USPCharacterContainer::bFreeChainSkillWindow (+0xF9..+0xFC 持续置真)</div>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="sw-rt-free-chain" class="switch-input" onchange="setRuntimeSystemFlag('free_chain_skill', this.checked)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">开启无条件触发连携技与支援技窗口</span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="ctrl-title-wrap">
+                  <div class="ctrl-name">飞马与坐骑无限耐力</div>
+                  <div class="ctrl-sub" id="rt-sub-horse">UVehicleGameplayUnit_Stamina (+0x80 CurrentStamina / +0x90 CurrentFlyingStamina)</div>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="sw-rt-horse-stamina" class="switch-input" onchange="setRuntimeSystemFlag('infinite_horse_stamina', this.checked)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">开启飞马与坐骑无限耐力</span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="ctrl-title-wrap">
+                  <div class="ctrl-name">终结技大招液体锁定满值</div>
+                  <div class="ctrl-sub">#189 PERMANENT_LIQUID 帧锁维持上限满能量</div>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="sw-rt-inf-ult" class="switch-input" onchange="setRuntimeSystemFlag('infinite_ultimate', this.checked)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">开启终结技大招液体锁定满值</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="ab-strip-left">
+                <span class="ctrl-sub">瞬时控场与充能操作：</span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="triggerRuntimeAction({ fill_ultimate_now: true }, '已立即充满终结技大招液体')">立即充满大招液体</button>
+                <button type="button" class="btn btn-sm btn-warning" onclick="triggerRuntimeAction({ monster_stun_all: true }, '已将场内全部怪物打满失衡晕眩')">场内怪物一键打满失衡晕眩</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="triggerRuntimeAction({ monster_1hp_all: true }, '已将场内全部怪物一键削至 1 血')">场内怪物一键削至 1 血</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Clean Control Groups (2-column grid, 1 level of card containment) -->
+          <div class="grid-2">
+            <!-- Group 1: 核心伤害与独立乘区 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">核心伤害与独立乘区</h2>
+                  <p class="card-desc">可读百分比与基础数值直调，底部同步显示底层枚举与定点值</p>
+                </div>
+              </div>
+              <div id="overview-dmg-list" class="hairline-list"></div>
+              <div class="control-row">
+                <div class="control-row-top">
+                  <div class="ctrl-title-wrap">
+                    <span class="ctrl-name">单段伤害上限</span>
+                    <span class="ctrl-enum">DamageCapLimit</span>
+                    <div class="ctrl-sub">解除或压测单次命中伤害截断阈值</div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-subtle" onclick="setDamageCapQuick(999999999)">一键破限 9.99亿</button>
+                </div>
+                <div class="control-row-bar">
+                  <label for="rng-dmg-cap" class="sr-only">单段伤害上限滑条</label>
+                  <input type="range" id="rng-dmg-cap" min="10000" max="99999999" step="50000" value="9999999" oninput="syncDmgCapInput(this.value)" onchange="applyDamageCap()" />
+                  <div class="input-unit-group">
+                    <label for="inp-dmg-cap" class="sr-only">单段伤害上限数值</label>
+                    <input type="number" id="inp-dmg-cap" class="num-input" value="9999999" step="10000" onchange="applyDamageCap()" />
+                    <span class="unit-suffix">上限</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="applyDamageCap()">应用</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: 暴击、超暴与穿防机制 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">暴击、超暴与穿防机制</h2>
+                  <p class="card-desc">暴击率、暴伤倍率、无视防御与底层暴击强制判定钩子</p>
+                </div>
+              </div>
+              <div id="overview-crit-list" class="hairline-list"></div>
+
+              <div class="control-row">
+                <div class="control-row-top">
+                  <div class="ctrl-title-wrap">
+                    <span class="ctrl-name">暴击判定强制模式</span>
+                    <span class="ctrl-enum">CritForceMode</span>
+                    <div class="ctrl-sub">无需改动面板暴击率，在伤害结算层强制指定暴击分支</div>
+                  </div>
+                </div>
+                <div id="crit-force-group" class="segmented" role="group" aria-label="暴击判定强制模式">
+                  <button type="button" class="seg-btn active" data-crit-mode="0" onclick="setCritForceMode(0)">正常概率</button>
+                  <button type="button" class="seg-btn" data-crit-mode="1" onclick="setCritForceMode(1)">强制100%必暴</button>
+                  <button type="button" class="seg-btn" data-crit-mode="2" onclick="setCritForceMode(2)">强制白字禁暴</button>
+                  <button type="button" class="seg-btn" data-crit-mode="3" onclick="setCritForceMode(3)">强制超暴</button>
+                </div>
+              </div>
+
+              <div id="overview-survival-list" class="hairline-list"></div>
+            </div>
+
+            <!-- Group 3: 速度、冷却与无敌机制 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">速度、冷却与无敌机制</h2>
+                  <p class="card-desc">全局时间膨胀、动作攻速、移动速度与无消耗实战开关</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="resetSpeedOnly()">恢复 1.0x 原速</button>
+              </div>
+
+              <div class="hairline-list">
+                <!-- Global Time Dilation -->
+                <div class="control-row">
+                  <div class="control-row-top">
+                    <div class="ctrl-title-wrap">
+                      <span class="ctrl-name">全局游戏流速</span>
+                      <span class="ctrl-enum">AWorldSettings::TimeDilation</span>
+                    </div>
+                    <label class="switch-label">
+                      <input type="checkbox" id="chk-lock-gtd" class="switch-input" onchange="applySpeedPanel()" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                      <span>60Hz 锁定</span>
+                    </label>
+                  </div>
+                  <div class="control-row-bar">
+                    <label for="rng-gtd" class="sr-only">全局游戏流速滑条</label>
+                    <input type="range" id="rng-gtd" min="0.05" max="5.0" step="0.05" value="1.0" oninput="syncSpeedInput('gtd', this.value)" onchange="applySpeedPanel('gtd')" />
+                    <div class="input-unit-group">
+                      <label for="inp-gtd" class="sr-only">全局游戏流速倍率</label>
+                      <input type="number" id="inp-gtd" class="num-input" step="0.05" min="0.02" max="20" value="1.00" onchange="applySpeedPanel('gtd')" />
+                      <span class="unit-suffix">x</span>
+                    </div>
+                  </div>
+                  <div class="chip-row" role="group" aria-label="全局流速快捷档位">
+                    <button type="button" class="chip" onclick="setQuickGtd(0.1)">0.1x</button>
+                    <button type="button" class="chip" onclick="setQuickGtd(0.25)">0.25x</button>
+                    <button type="button" class="chip" onclick="setQuickGtd(0.5)">0.5x</button>
+                    <button type="button" class="chip" onclick="setQuickGtd(1.0)">1.0x</button>
+                    <button type="button" class="chip" onclick="setQuickGtd(2.0)">2.0x</button>
+                    <button type="button" class="chip" onclick="setQuickGtd(3.0)">3.0x</button>
+                  </div>
+                </div>
+
+                <!-- Custom Actor Time Dilation -->
+                <div class="control-row">
+                  <div class="control-row-top">
+                    <div class="ctrl-title-wrap">
+                      <span class="ctrl-name">角色动作流速</span>
+                      <span class="ctrl-enum">AActor::CustomTimeDilation</span>
+                    </div>
+                    <label class="switch-label">
+                      <input type="checkbox" id="chk-lock-ctd" class="switch-input" onchange="applySpeedPanel()" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                      <span>60Hz 锁定</span>
+                    </label>
+                  </div>
+                  <div class="control-row-bar">
+                    <label for="rng-ctd" class="sr-only">角色动作流速滑条</label>
+                    <input type="range" id="rng-ctd" min="0.1" max="5.0" step="0.05" value="1.0" oninput="syncSpeedInput('ctd', this.value)" onchange="applySpeedPanel('ctd')" />
+                    <div class="input-unit-group">
+                      <label for="inp-ctd" class="sr-only">角色动作流速倍率</label>
+                      <input type="number" id="inp-ctd" class="num-input" step="0.05" min="0.05" max="20" value="1.00" onchange="applySpeedPanel('ctd')" />
+                      <span class="unit-suffix">x</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Attack Speed (#164) & Move Speed -->
+                <div class="control-row">
+                  <div class="control-row-top">
+                    <div class="ctrl-title-wrap">
+                      <span class="ctrl-name">攻击速度倍率</span>
+                      <span class="ctrl-enum">#172 AttackSpeedRatio</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="applyAttrSpeedRatios()">同步攻移倍率</button>
+                  </div>
+                  <div class="control-row-bar">
+                    <label for="rng-atk-spd" class="sr-only">攻击速度滑条</label>
+                    <input type="range" id="rng-atk-spd" min="20" max="400" step="5" value="100" oninput="document.getElementById('inp-atk-spd-pct').value=this.value" onchange="applyAttrSpeedRatios()" />
+                    <div class="input-unit-group">
+                      <label for="inp-atk-spd-pct" class="sr-only">攻击速度百分比</label>
+                      <input type="number" id="inp-atk-spd-pct" class="num-input" value="100" step="10" onchange="applyAttrSpeedRatios()" />
+                      <span class="unit-suffix">%</span>
+                    </div>
+                    <div class="input-unit-group">
+                      <label for="inp-move-spd-pct" class="sr-only">移速属性百分比</label>
+                      <input type="number" id="inp-move-spd-pct" class="num-input" value="100" step="10" onchange="applyAttrSpeedRatios()" />
+                      <span class="unit-suffix">%移速</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- MaxWalkSpeed -->
+                <div class="control-row">
+                  <div class="control-row-top">
+                    <div class="ctrl-title-wrap">
+                      <span class="ctrl-name">移动速度上限</span>
+                      <span class="ctrl-enum">MaxWalkSpeed</span>
+                    </div>
+                    <label class="switch-label">
+                      <input type="checkbox" id="chk-lock-walk" class="switch-input" onchange="applySpeedPanel()" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                      <span>60Hz 锁定</span>
+                    </label>
+                  </div>
+                  <div class="control-row-bar">
+                    <label for="rng-walk" class="sr-only">最大行走速度滑条</label>
+                    <input type="range" id="rng-walk" min="100" max="3000" step="25" value="600" oninput="syncSpeedInput('walk', this.value)" onchange="applySpeedPanel('walk')" />
+                    <div class="input-unit-group">
+                      <label for="inp-walk" class="sr-only">最大行走速度数值</label>
+                      <input type="number" id="inp-walk" class="num-input" step="25" min="0" max="20000" value="600" onchange="applySpeedPanel('walk')" />
+                      <span class="unit-suffix">cm/s</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4 Instant Mechanics Toggles -->
+                <div class="toggle-row">
+                  <div class="ctrl-title-wrap">
+                    <div class="ctrl-name">技能零冷却 (0 CD)</div>
+                    <div class="ctrl-sub">skill_cooldown_scale = 0 · 无缝连发战技与终结技</div>
+                  </div>
+                  <label class="switch-label">
+                    <input type="checkbox" id="sw-zero-cd" class="switch-input" onchange="toggleCombatMechanic('zero_cd', this.checked)" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">开启技能零冷却</span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="ctrl-title-wrap">
+                    <div class="ctrl-name">技能零消耗 (无限能量/体力)</div>
+                    <div class="ctrl-sub">skill_cost_scale = 0 · 冲刺蓄力与大招不扣资源</div>
+                  </div>
+                  <label class="switch-label">
+                    <input type="checkbox" id="sw-zero-cost" class="switch-input" onchange="toggleCombatMechanic('zero_cost', this.checked)" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">开启技能零消耗</span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="ctrl-title-wrap">
+                    <div class="ctrl-name">全程霸体免硬直</div>
+                    <div class="ctrl-sub">super_armor = true · 免疫受击打断与击飞</div>
+                  </div>
+                  <label class="switch-label">
+                    <input type="checkbox" id="sw-super-armor" class="switch-input" onchange="toggleCombatMechanic('super_armor', this.checked)" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">开启全程霸体免硬直</span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="ctrl-title-wrap">
+                    <div class="ctrl-name">受击无敌 + 60Hz 锁满血</div>
+                    <div class="ctrl-sub">god_mode = true · 高压 Boss 机制木桩生存测试</div>
+                  </div>
+                  <label class="switch-label">
+                    <input type="checkbox" id="sw-god-mode" class="switch-input" onchange="toggleCombatMechanic('god_mode', this.checked)" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="sr-only">开启受击无敌与60Hz锁满血</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 4: 团队一键测试预设 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">团队一键测试预设</h2>
+                  <p class="card-desc">策划与 QA 常用标准测试环境，点击即刻下发至客户端</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="togglePresetSaveForm()">+ 保存当前状态为预设</button>
+              </div>
+
+              <div id="preset-save-bar" class="control-row" hidden>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="new-preset-name">新预设名称</label>
+                    <input type="text" id="new-preset-name" placeholder="例如：二阶段满暴击高攻速压测" />
+                  </div>
+                  <div class="field">
+                    <label for="new-preset-desc">用途说明</label>
+                    <input type="text" id="new-preset-desc" placeholder="自动捕获当前全部已修改属性与流速" />
+                  </div>
+                </div>
+                <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="saveCurrentAsPreset()">确认保存预设</button>
+                  <button type="button" class="btn btn-sm" onclick="togglePresetSaveForm(false)">取消</button>
+                </div>
+              </div>
+
+              <div id="quick-presets-list" class="hairline-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 2: DROPRATE (爆率与概率测试)
+             ================================================================ -->
+        <section id="view-droprate" class="workspace-pane" aria-labelledby="title-droprate">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-droprate" class="workspace-title">爆率与概率测试</h1>
+              <p class="workspace-subtitle">实时覆写全局掉落倍率、Boss 传说保底、二/三阶多段超暴与装备词条权重，支持 10,000 次蒙特卡洛抽样实测。</p>
+            </div>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-sm" onclick="loadTables(true)">刷新概率配置</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="resetDropTables()">还原默认爆率表</button>
+            </div>
+          </div>
+
+          <div class="ab-strip" role="region" aria-label="解包源码官方概率基准快捷预设">
+            <div class="ab-strip-left">
+              <span class="ab-slot-indicator">解包源码官方基准参数</span>
+              <button type="button" class="btn btn-sm btn-primary" onclick="applyOfficialGachaDropPreset()">套用官方卡池参数 (80抽SSR保底 / 160货币)</button>
+              <button type="button" class="btn btn-sm btn-subtle" onclick="applyOfficialMultiCritPreset('P1')">套用 DT_AttackCommonSetting 谐振多段暴击分布 (P1/P2)</button>
+              <button type="button" class="btn btn-sm" onclick="applyOfficialMultiCritPreset('P2')">切换 P2 高阶谐振暴击分布</button>
+            </div>
+            <div class="ab-strip-right">
+              <span id="drop-preset-status" class="ctrl-sub">SSR 保底 80 抽 · SR 保底 10 抽 · 单抽 160 货币</span>
+            </div>
+          </div>
+
+          <div class="grid-droprate">
+            <!-- Left Column: Drop Rate & Weight Controls -->
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">全局倍率、Boss 品质爆率与保底参数</h2>
+                    <p class="card-desc">调整后即时通过 /api/v1/tables/drop_set 下发生效</p>
+                  </div>
+                </div>
+                <div id="drop-core-list" class="hairline-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">多段超暴触发与装备副词条抽取权重</h2>
+                    <p class="card-desc">实时重算各词条池抽取概率占比 (%) 与二/三阶超暴收益</p>
+                  </div>
+                </div>
+                <div id="drop-multicrit-list" class="hairline-list"></div>
+
+                <div class="control-row">
+                  <div class="control-row-top">
+                    <span class="ctrl-name">当前装备副词条池实际抽取概率占比</span>
+                    <span id="affix-total-weight" class="ctrl-enum">总权重 --</span>
+                  </div>
+                  <div id="affix-share-bar" class="weight-bar-track" aria-label="词条权重占比条"></div>
+                  <div id="affix-share-legend" class="weight-legend"></div>
+                </div>
+
+                <div id="drop-affix-list" class="hairline-list"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Monte Carlo 10,000 Simulator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">蒙特卡洛 10,000 次掉落与暴击分布实测器</h2>
+                  <p class="card-desc">对比理论期望与随机抽样实测分布，评估保底与欧非极差</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="runMonteCarloSim()">执行 10,000 次实测</button>
+              </div>
+
+              <div class="card-body">
+                <div class="grid-3">
+                  <div class="field">
+                    <span class="ctrl-sub">平均出金击杀数</span>
+                    <strong id="mc-mean-kills" class="kpi-value">--</strong>
+                    <span id="mc-baseline-delta" class="ctrl-sub">对比 1.0x 基线: --</span>
+                  </div>
+                  <div class="field">
+                    <span class="ctrl-sub">每 50 次击杀期望出金</span>
+                    <strong id="mc-yield-50" class="kpi-value">--</strong>
+                    <span id="mc-yield-epic-50" class="ctrl-sub">史诗/稀有产出: --</span>
+                  </div>
+                  <div class="field">
+                    <span class="ctrl-sub">欧非分位数 (击杀数)</span>
+                    <strong id="mc-quantiles" class="kpi-value">--</strong>
+                    <span id="mc-quantiles-sub" class="ctrl-sub">P50 / P90 / P99</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" aria-label="理论概率与一万次实测频率对比表">
+                  <thead>
+                    <tr>
+                      <th>概率事件</th>
+                      <th class="num-col">理论概率</th>
+                      <th class="num-col">10,000次实测</th>
+                      <th class="num-col">偏差 Δ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mc-rates-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="card-body">
+                <div class="control-row-top">
+                  <h3 class="ctrl-name">出金所需击杀次数分布直方图</h3>
+                  <span class="ctrl-enum" id="mc-sample-badge">样本 N = 10,000</span>
+                </div>
+                <div id="mc-histogram-box" class="dist-list"></div>
+              </div>
+
+              <div id="mc-session-summary" class="log-box" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 3: SKILLS & PHYSICS (技能倍率与物理底层)
+             ================================================================ -->
+        <section id="view-skills" class="workspace-pane" aria-labelledby="title-skills">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-skills" class="workspace-title">技能倍率与物理底层</h1>
+              <p class="workspace-subtitle">实机英雄 DT_AttackInfo / USPAttackSystem 内存行级热改、八大核心技能模组覆写与 UE5 角色运动物理底层调参。</p>
+            </div>
+          </div>
+
+          <!-- v3.0 Live DT_AttackInfo / USPAttackSystem Row-Level RAM Patcher -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">实机英雄 DT_AttackInfo / USPAttackSystem 内存行级热改</h2>
+                <p class="card-desc">直连 UDataTable::RowMap (+0x30) 与 USPAttackSystem::DamageParamList (+0x370) 逐段覆写打击参数，同步对照解包 Lv1/Lv10/Lv20 官方倍率</p>
+              </div>
+              <div class="workspace-actions">
+                <span id="ldt-mode-badge" class="tag tag-accent">解包配表预览</span>
+                <button type="button" class="btn btn-sm" onclick="loadLiveDataTables(true)">刷新配表</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="resetAllLiveDataTables()">还原全部热改配表</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="ab-strip-left">
+                <label for="ldt-char-select" class="ctrl-name">目标英雄</label>
+                <select id="ldt-char-select" onchange="onLiveDtHeroChange()" aria-label="选择要热改配表的实机英雄"></select>
+
+                <label for="ldt-row-search" class="sr-only">筛选动作Tag或BGID NetIndex</label>
+                <input
+                  type="search"
+                  id="ldt-row-search"
+                  placeholder="筛选 NetIndex / 动作Tag / 打击类型..."
+                  oninput="renderLiveDataTablesRows()"
+                />
+              </div>
+
+              <div class="ab-strip-right">
+                <label for="ldt-global-mult" class="ctrl-name">倍率一键缩放</label>
+                <div class="input-unit-group">
+                  <input
+                    type="number"
+                    id="ldt-global-mult"
+                    class="num-input"
+                    value="2.5"
+                    min="0.1"
+                    max="100"
+                    step="0.5"
+                    aria-label="整表伤害倍率一键缩放系数"
+                  />
+                  <span class="unit-suffix">x</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="applyGlobalLiveDtScale()">整表缩放写入</button>
+              </div>
+            </div>
+
+            <div id="ldt-official-skills-box" class="skill-mult-grid" aria-label="所选英雄官方解包技能倍率对照"></div>
+
+            <div class="table-scroll" style="max-height:420px;">
+              <table class="data-table" aria-label="实机英雄 DT_AttackInfo 逐行热改表">
+                <thead>
+                  <tr>
+                    <th>BGID NetIndex</th>
+                    <th>动作 Tag (short_tag)</th>
+                    <th>打击类型</th>
+                    <th class="num-col">段数 (expect_hit_count)</th>
+                    <th class="num-col">破格挡</th>
+                    <th class="num-col">破防削韧 (break_force)</th>
+                    <th class="num-col">部位破坏 (body_part_force)</th>
+                    <th class="num-col">倍率缩放 (x)</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="ldt-rows-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Top Panel: 8 Core Skills Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">核心技能底层参数表 (8 项动作模组)</h2>
+                <p class="card-desc">支持逐行修改普攻、蓄力、扫射、战技、连携、处决、终结技与弹反参数并即时写入</p>
+              </div>
+              <div class="workspace-actions">
+                <button type="button" class="btn btn-sm" onclick="loadTables(true)">重新读取</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="resetSkillTables()">还原全部技能默认值</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" aria-label="八大核心技能底层参数表">
+                <thead>
+                  <tr>
+                    <th>技能名称 / 标识</th>
+                    <th class="num-col">动作倍率 (%)</th>
+                    <th class="num-col">削韧倍率 (%)</th>
+                    <th class="num-col">异常积蓄 (%)</th>
+                    <th class="num-col">冷却时间 (ms)</th>
+                    <th class="num-col">能量消耗</th>
+                    <th class="num-col">命中段数</th>
+                    <th>锁定</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="skills-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bottom Panel: Character Movement & Physics -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">角色底层运动与物理参数</h2>
+                <p class="card-desc">映射 UCharacterMovementComponent 移动/跳跃/重力/摩擦与全局技能 CD/消耗缩放倍率</p>
+              </div>
+              <div class="workspace-actions">
+                <button type="button" class="btn btn-sm" onclick="loadMechanics(true)">读取当前值</button>
+                <button type="button" class="btn btn-sm" onclick="resetPhysicsDefaults()">恢复默认物理参数</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="applyPhysicsForm()">应用全部物理与缩放参数</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="phy-gravity">重力缩放 (x)</label>
+                  <input type="number" id="phy-gravity" step="0.05" value="1.50" />
+                  <span class="field-hint">GravityScale</span>
+                </div>
+                <div class="field">
+                  <label for="phy-jump">跳跃初速度 (cm/s)</label>
+                  <input type="number" id="phy-jump" step="20" value="600" />
+                  <span class="field-hint">JumpZVelocity</span>
+                </div>
+                <div class="field">
+                  <label for="phy-friction">地面摩擦力</label>
+                  <input type="number" id="phy-friction" step="0.5" value="8.0" />
+                  <span class="field-hint">GroundFriction</span>
+                </div>
+                <div class="field">
+                  <label for="phy-walk">最大行走速度 (cm/s)</label>
+                  <input type="number" id="phy-walk" step="25" value="600" />
+                  <span class="field-hint">MaxWalkSpeed</span>
+                </div>
+                <div class="field">
+                  <label for="phy-crouch">蹲伏移动速度 (cm/s)</label>
+                  <input type="number" id="phy-crouch" step="20" value="300" />
+                  <span class="field-hint">MaxWalkSpeedCrouched</span>
+                </div>
+                <div class="field">
+                  <label for="phy-fly">最大飞行速度 (cm/s)</label>
+                  <input type="number" id="phy-fly" step="50" value="1000" />
+                  <span class="field-hint">MaxFlySpeed</span>
+                </div>
+                <div class="field">
+                  <label for="phy-accel">最大加速度 (cm/s²)</label>
+                  <input type="number" id="phy-accel" step="64" value="2048" />
+                  <span class="field-hint">MaxAcceleration</span>
+                </div>
+                <div class="field">
+                  <label for="phy-brake">行走制动减速度 (cm/s²)</label>
+                  <input type="number" id="phy-brake" step="64" value="2048" />
+                  <span class="field-hint">BrakingDecelerationWalking</span>
+                </div>
+                <div class="field">
+                  <label for="phy-air">空中操控系数 (0 ~ 1)</label>
+                  <input type="number" id="phy-air" step="0.05" min="0" max="2" value="0.35" />
+                  <span class="field-hint">AirControl</span>
+                </div>
+                <div class="field">
+                  <label for="phy-cd-scale">技能 CD 缩放倍率 (x)</label>
+                  <input type="number" id="phy-cd-scale" step="0.05" min="0" max="10" value="1.00" />
+                  <span class="field-hint">skill_cooldown_scale (0=零CD)</span>
+                </div>
+                <div class="field">
+                  <label for="phy-cost-scale">能量消耗缩放倍率 (x)</label>
+                  <input type="number" id="phy-cost-scale" step="0.05" min="0" max="10" value="1.00" />
+                  <span class="field-hint">skill_cost_scale (0=零消耗)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 4: COMPARE & FORMULA LAB (A/B 方案比对与验算)
+             ================================================================ -->
+        <section id="view-compare" class="workspace-pane" aria-labelledby="title-compare">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-compare" class="workspace-title">A/B 方案比对与多乘区验算</h1>
+              <p class="workspace-subtitle">针对不同等级 Boss 靶标量化对比方案 A 与方案 B 的期望伤害、DPS、TTK、有效生命 EHP、动作帧数与出金效率。</p>
+            </div>
+          </div>
+
+          <!-- Target Boss & A/B Action Bar -->
+          <div class="ab-strip">
+            <div class="ab-strip-left">
+              <label for="ab-boss-select" class="ctrl-name">模拟受击目标</label>
+              <select id="ab-boss-select" onchange="refreshAbCompare()">
+                <option value="boss_ashley_lv90">「灰姑娘」厄什栗 #9001 (Lv.90 Boss)</option>
+                <option value="boss_memento_lv95">生与死 Vita et Mors #70101 (Lv.95 TBoss)</option>
+                <option value="boss_rex_lv90">雷可司·督察 #71001 (Lv.90 Boss)</option>
+                <option value="boss_agilulf_lv90">勋章骑士 #77001 (Lv.90 Boss)</option>
+                <option value="boss_redback_lv85">安全部领队「赤背蛛」 #72001 (Lv.85 SBoss)</option>
+                <option value="boss_soulless_lv90">无魂勋爵 #76001 (Lv.90 Boss)</option>
+                <option value="dummy_lv90">9999万血标准测试木桩 #9999004 (TrainingDummy)</option>
+                <option value="elite_knight_lv85">Lv.85 银白重甲精英骑士 (精英基准)</option>
+              </select>
+            </div>
+            <div class="ab-strip-right">
+              <button type="button" class="btn btn-sm" onclick="captureAbSlot('A')">将当前状态捕获为 A</button>
+              <button type="button" class="btn btn-sm" onclick="captureAbSlot('B')">将当前状态捕获为 B</button>
+              <button type="button" class="btn btn-sm btn-subtle" onclick="activateAbSlot('A')">实时切换游戏至 A</button>
+              <button type="button" class="btn btn-sm btn-subtle" onclick="activateAbSlot('B')">切换至 B</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="refreshAbCompare(true)">刷新 A vs B 对比</button>
+            </div>
+          </div>
+
+          <!-- 6 Hero Side-by-Side Comparison Delta Cards -->
+          <div id="ab-hero-cards" class="ab-hero-grid" aria-live="polite"></div>
+
+          <!-- Parameter Diff Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">A vs B 底层变更参数明细表</h2>
+                <p class="card-desc">完整列出基线方案 A 与测试方案 B 之间所有发生改变的属性、倍率、流速与机制参数</p>
+              </div>
+              <span id="ab-diff-count-badge" class="tag">0 项变更</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" aria-label="A与B参数变更对比表">
+                <thead>
+                  <tr>
+                    <th>参数标识 / 名称</th>
+                    <th>所属模块</th>
+                    <th class="num-col">基线方案 A</th>
+                    <th class="num-col">测试方案 B</th>
+                    <th class="num-col">变化量 Δ</th>
+                  </tr>
+                </thead>
+                <tbody id="ab-diff-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive Multi-Zone Formula & Sensitivity Lab -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">多乘区伤害敏感度验算器</h2>
+                <p class="card-desc">沙盘推演任意攻击、独立乘区与穿透组合的边际收益，支持一键写入角色或直接推送为方案 B</p>
+              </div>
+              <div class="workspace-actions">
+                <button type="button" class="btn btn-sm" onclick="pullEntityToSimulator()">从当前角色读取</button>
+                <button type="button" class="btn btn-sm btn-subtle" onclick="runFormulaSimulation(true)">写入当前角色</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="pushSimulatorToPlanB()">一键推送为方案 B 并对比</button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="kpi-strip">
+                <div class="field">
+                  <span class="ctrl-sub">未暴击单段伤害</span>
+                  <strong id="sim-noncrit" class="kpi-value">--</strong>
+                </div>
+                <div class="field">
+                  <span class="ctrl-sub">暴击单段伤害</span>
+                  <strong id="sim-crit" class="kpi-value">--</strong>
+                </div>
+                <div class="field">
+                  <span class="ctrl-sub">暴击期望单段伤害</span>
+                  <strong id="sim-expected" class="kpi-value">--</strong>
+                </div>
+                <div class="field">
+                  <span class="ctrl-sub">游戏内 DPS / 现实流速 DPS</span>
+                  <strong class="kpi-value"><span id="sim-gamedps">--</span> <span class="ctrl-enum">/ <span id="sim-realdps">--</span></span></strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2 card-body">
+              <div class="form-grid">
+                <div class="field"><label for="f-atk">基础总攻击力 (ID 7 ATK)</label><input type="number" id="f-atk" value="2400" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-motion">技能动作倍率 (%)</label><input type="number" id="f-motion" value="120" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-multi">技能独立乘区 (ID 274 %)</label><input type="number" id="f-multi" value="100" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-add">全伤/元素加算区 (ID 123 +%)</label><input type="number" id="f-add" value="35" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-spec">元素专精加成 (+%)</label><input type="number" id="f-spec" value="0" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-extra">Extra 独立额外乘区 (ID 280 +%)</label><input type="number" id="f-extra" value="20" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-final">Final 最终伤害乘区 (ID 159 +%)</label><input type="number" id="f-final" value="0" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-flat">最终固定附加伤害 (ID 161)</label><input type="number" id="f-flat" value="0" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-critrate">暴击率 (ID 101 %)</label><input type="number" id="f-critrate" value="25" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-critdmg">暴伤倍率 (ID 102 %)</label><input type="number" id="f-critdmg" value="150" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-ign">无视防御穿防率 (ID 105 %)</label><input type="number" id="f-ign" value="0" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-aps">基础每秒攻击段数 (Hits/s)</label><input type="number" id="f-aps" value="2.0" step="0.1" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-atkspd">攻击速度倍率 (ID 172 %)</label><input type="number" id="f-atkspd" value="100" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-ctd">角色动作流速 (x)</label><input type="number" id="f-ctd" value="1.0" step="0.1" oninput="runFormulaSimulation(false)" /></div>
+                <div class="field"><label for="f-gtd">全局游戏流速 (x)</label><input type="number" id="f-gtd" value="1.0" step="0.1" oninput="runFormulaSimulation(false)" /></div>
+              </div>
+
+              <div class="stack-col">
+                <div class="form-grid">
+                  <div class="field"><label for="f-tdef">目标防御力 (DEF #29)</label><input type="number" id="f-tdef" value="1200" oninput="runFormulaSimulation(false)" /></div>
+                  <div class="field"><label for="f-defk">防御减免常数 K</label><input type="number" id="f-defk" value="1000" oninput="runFormulaSimulation(false)" /></div>
+                  <div class="field"><label for="f-tres">目标元素抗性 (%)</label><input type="number" id="f-tres" value="10" oninput="runFormulaSimulation(false)" /></div>
+                  <div class="field"><label for="f-tsub">目标全伤减免 (%)</label><input type="number" id="f-tsub" value="0" oninput="runFormulaSimulation(false)" /></div>
+                  <div class="field"><label for="f-tless">目标独立减伤 (%)</label><input type="number" id="f-tless" value="0" oninput="runFormulaSimulation(false)" /></div>
+                  <div class="field"><label for="f-tstun">目标失衡易伤加成 (+%)</label><input type="number" id="f-tstun" value="0" oninput="runFormulaSimulation(false)" /></div>
+                </div>
+                <div id="sim-breakdown-box" class="log-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 5: MATRIX (全 309 项底层属性)
+             ================================================================ -->
+        <section id="view-matrix" class="workspace-pane" aria-labelledby="title-matrix">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-matrix" class="workspace-title">全 309 项底层属性矩阵</h1>
+              <p class="workspace-subtitle">覆盖 ESPAttributeType 全部 309 项枚举 (1..307 共 307 项生效战斗属性，0=None / 308=Max)；万分比 10000 = 100.00% = 1.00x。</p>
+            </div>
+          </div>
+
+          <!-- Category Batch Scale Bar -->
+          <div class="ab-strip" role="region" aria-label="按分类批量缩放属性倍率">
+            <div class="ab-strip-left">
+              <label for="batch-cat-select" class="ctrl-name">分类批量缩放</label>
+              <select id="batch-cat-select">
+                <option value="damage">伤害加成类属性 (40项)</option>
+                <option value="multiplier">独立乘区与技能倍率类 (32项)</option>
+                <option value="crit_pen">暴击与无视防御穿防类 (11项)</option>
+                <option value="element">七大元素与异常专精类 (44项)</option>
+                <option value="stagger_control">眩晕/失衡/部位破坏类 (41项)</option>
+                <option value="survival_def">生命/护盾/防御抗性类 (89项)</option>
+                <option value="speed">全部速度倍率类 (6项)</option>
+              </select>
+              <label for="batch-mode-select" class="sr-only">批量缩放计算模式</label>
+              <select id="batch-mode-select">
+                <option value="multiply">当前值 × 倍数</option>
+                <option value="add_permyriad">统一增加万分比 (+10000 = +100%)</option>
+                <option value="set_permyriad">统一设为指定原始值</option>
+              </select>
+              <label for="batch-factor-input" class="sr-only">批量缩放系数</label>
+              <input type="number" id="batch-factor-input" class="num-input" value="2.0" step="0.5" />
+              <label class="switch-label">
+                <input type="checkbox" id="batch-lock-chk" class="switch-input" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>60Hz 锁定</span>
+              </label>
+            </div>
+            <div class="ab-strip-right">
+              <button type="button" class="btn btn-sm btn-primary" onclick="applyCategoryScale()">执行整组改值</button>
+            </div>
+          </div>
+
+          <!-- Matrix Data Grid Card -->
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="ab-strip-left">
+                <label for="attr-search" class="sr-only">搜索底层属性</label>
+                <input type="search" id="attr-search" placeholder="搜索 #ID / 中文名 / ESPAttributeType..." oninput="renderAttributeTable()" />
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-only-modified" class="switch-input" onchange="renderAttributeTable()" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span>仅看已改 / 已锁</span>
+                </label>
+              </div>
+              <div id="cat-pills-container" class="chip-row" role="group" aria-label="属性分类筛选"></div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" aria-label="309项底层属性实时读写表">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>属性名称 / 底层枚举</th>
+                    <th>分类</th>
+                    <th class="num-col">初始值</th>
+                    <th class="num-col">生效值</th>
+                    <th>可读改值</th>
+                    <th>定点 Raw</th>
+                    <th>四维乘区</th>
+                    <th>锁</th>
+                    <th>写入</th>
+                  </tr>
+                </thead>
+                <tbody id="attr-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 6: MEMSCAN (底层内存扫描直改)
+             ================================================================ -->
+        <section id="view-memscan" class="workspace-pane" aria-labelledby="title-memscan">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-memscan" class="workspace-title">底层内存扫描直改</h1>
+              <p class="workspace-subtitle">类 Cheat Engine 进程堆内存二次筛选扫描器，定位未导出动态数值地址并一键原地覆写。</p>
+            </div>
+          </div>
+
+          <!-- Scanner Controls -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">内存扫描与二次收窄筛选</h2>
+                <p class="card-desc">先执行「首次扫描」捕获匹配地址池，待游戏内数值变化后输入新值执行「再次筛选」精确定位</p>
+              </div>
+              <div class="workspace-actions">
+                <button type="button" class="btn btn-sm" onclick="memLoadList(true)">刷新命中列表</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="ab-strip-left">
+                <label for="mem-type" class="ctrl-name">数值类型</label>
+                <select id="mem-type">
+                  <option value="int32">Int32 (4 字节标准整数)</option>
+                  <option value="int64">Int64 (8 字节定点属性)</option>
+                  <option value="float">Float (单精度浮点 / 流速坐标)</option>
+                  <option value="double">Double (双精度浮点)</option>
+                </select>
+                <label for="mem-scan-val" class="ctrl-name">扫描目标值</label>
+                <input type="number" id="mem-scan-val" class="num-input" step="any" value="2400" onkeydown="if(event.key==='Enter')memScanFirst()" />
+                <button type="button" class="btn btn-primary" onclick="memScanFirst()">首次全量扫描 (First Scan)</button>
+                <button type="button" class="btn btn-subtle" onclick="memScanNext()">再次筛选扫描 (Next Scan)</button>
+              </div>
+            </div>
+
+            <!-- Manual Known Address Write Row -->
+            <div class="control-row">
+              <div class="ab-strip-left">
+                <label for="mem-manual-addr" class="ctrl-name">已知十六进制地址直写</label>
+                <input type="text" id="mem-manual-addr" class="mono" placeholder="0x00007FF..." />
+                <label for="mem-manual-val" class="sr-only">直接写入的新数值</label>
+                <input type="number" id="mem-manual-val" class="num-input" step="any" placeholder="新数值" />
+                <button type="button" class="btn btn-sm btn-warning" onclick="memWriteManual()">直接写入该地址</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matched Candidate Addresses Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">命中内存地址列表 (前 64 项高优先级候选)</h2>
+                <p class="card-desc">支持逐地址内联输入新值并立即调用 /api/v1/mem/write 改写进程内存</p>
+              </div>
+              <span id="mem-candidate-badge" class="tag tag-accent">候选总数: 0</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" aria-label="内存扫描命中地址表">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>内存地址 (Hex)</th>
+                    <th>数据类型</th>
+                    <th class="num-col">当前内存值</th>
+                    <th class="num-col">上次扫描基准</th>
+                    <th>内联改写新值</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="mem-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 7: CONSOLE (456项 CVar / DataTool GM / 快照审计)
+             ================================================================ -->
+        <section id="view-console" class="workspace-pane" aria-labelledby="title-console">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-console" class="workspace-title">引擎控制台、DataTool GM 网关与快照审计</h1>
+              <p class="workspace-subtitle">兼容原生 UDataToolClient GM 协议、全量 456 项 SP.* 引擎变量下发、309 项快照对比与修改流水导出。</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Panel 1: UDataToolClient GM Console -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">UDataToolClient GM 终端 &amp; Game.ini 网关</h2>
+                  <p class="card-desc">无损挂载或还原客户端 DataServerUrl 配置</p>
+                </div>
+                <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm btn-success" onclick="mountDataServerIni()">挂载 DataServerUrl</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="unmountDataServerIni()">卸载还原 Game.ini</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="control-row-top">
+                  <div class="ctrl-title-wrap">
+                    <span class="ctrl-name">游戏客户端目录 (跨盘自动侦测 / 自由部署定位)</span>
+                    <span id="game-root-badge" class="tag">自动识别</span>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="autoDetectGameRoot()">重新自动扫描目录</button>
+                </div>
+                <div class="control-row-bar">
+                  <label for="game-root-input" class="sr-only">游戏客户端安装根目录</label>
+                  <input
+                    type="text"
+                    id="game-root-input"
+                    class="mono"
+                    style="flex:1;"
+                    placeholder="例如 <游戏安装目录>\Silver Palace (运行游戏后亦可自动识别)"
+                    onkeydown="if(event.key==='Enter')saveCustomGameRoot()"
+                  />
+                  <button type="button" class="btn btn-sm btn-primary" onclick="saveCustomGameRoot()">保存路径</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div id="ini-mount-banner" class="ctrl-sub">检测 Game.ini DataServerUrl 挂载状态中...</div>
+              </div>
+
+              <div class="toggle-row">
+                <div class="ctrl-title-wrap">
+                  <div class="ctrl-name">GMDebug.ini 左上角官方调试叠层</div>
+                  <div class="ctrl-sub">切换实机客户端 GMDebug.ini 原生左上角战斗/性能调试 HUD 叠层</div>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="sw-gmdebug-ini" class="switch-input" onchange="setRuntimeSystemFlag('gmdebug_ini_enabled', this.checked)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">启用 GMDebug.ini 左上角官方调试叠层</span>
+                </label>
+              </div>
+
+              <div class="control-row">
+                <div class="control-row-bar">
+                  <label for="gm-cmd-input" class="sr-only">输入 GM 指令</label>
+                  <input
+                    type="text"
+                    id="gm-cmd-input"
+                    class="mono"
+                    style="flex:1;"
+                    placeholder="输入指令: setattr ATK 99999 lock | setspeed 2.0 | AddItem 1001 99"
+                    onkeydown="if(event.key==='Enter')sendGmCommand()"
+                  />
+                  <button type="button" class="btn btn-primary" onclick="sendGmCommand()">发送执行</button>
+                </div>
+                <div class="chip-row" role="group" aria-label="常用 GM 快捷指令">
+                  <button type="button" class="chip" onclick="quickGm('setattr ATK 99999 lock')">攻击 99999 锁定</button>
+                  <button type="button" class="chip" onclick="quickGm('setattr MAXHP 500000 lock')">生命 50万 锁定</button>
+                  <button type="button" class="chip" onclick="quickGm('setattr ATK_CriticalChance 10000 lock')">满暴击 100%</button>
+                  <button type="button" class="chip" onclick="quickGm('setspeed 0.25')">0.25x 慢放</button>
+                  <button type="button" class="chip" onclick="quickGm('setspeed 1.0')">1.0x 原速</button>
+                  <button type="button" class="chip" onclick="quickGm('cvar sp.Damage.UseLuaCalculation 1')">切 Lua 伤害后端</button>
+                  <button type="button" class="chip" onclick="quickGm('cvar sp.BattleLog.Enabled 1')">开启 BattleLog</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="ctrl-sub">已兼容客户端原生接口: POST /check_server_gm/ · POST /execute_gm_command/ · POST /create_account_and_execute_gm_command/</div>
+              </div>
+
+              <div id="gm-history-box" class="log-box" aria-label="GM 执行历史记录"></div>
+            </div>
+
+            <!-- Panel 2: 456 SP.* CVar Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">引擎控制台变量库 (456 项 SP.* CVar)</h2>
+                  <p class="card-desc">搜索并实时下发战斗、技能、物理或日志调试开关</p>
+                </div>
+              </div>
+              <div class="table-toolbar">
+                <div class="ab-strip-left" style="flex:1;">
+                  <label for="cvar-search" class="sr-only">筛选 CVar 变量名</label>
+                  <input
+                    type="search"
+                    id="cvar-search"
+                    style="flex:1; min-width:200px;"
+                    placeholder="搜索 CVar (例如 Damage, Move, Skill, BattleLog, Ashley)..."
+                    oninput="renderCvarTable()"
+                  />
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-cvar-verified" class="switch-input" onchange="renderCvarTable()" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span>仅显示 Shipping 二进制实机认证 SP.* CVar (233项)</span>
+                </label>
+              </div>
+              <div class="table-scroll" style="max-height:360px;">
+                <table class="data-table" aria-label="456项引擎控制台变量表">
+                  <thead>
+                    <tr>
+                      <th>控制台变量名 (CVar)</th>
+                      <th>分类</th>
+                      <th>设定值</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cvar-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel 3: Point-in-Time Snapshots & Diff -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">时间点数值快照与差异比对</h2>
+                  <p class="card-desc">随时定格当前 309 项底层属性并与后续状态逐项比对 Δ</p>
+                </div>
+              </div>
+              <div class="control-row">
+                <div class="control-row-bar">
+                  <label for="snap-name-input" class="sr-only">新快照名称</label>
+                  <input type="text" id="snap-name-input" style="flex:1;" placeholder="输入快照名称 (留空自动按时间命名)..." />
+                  <button type="button" class="btn btn-sm btn-primary" onclick="takeNewSnapshot()">+ 拍摄当前快照</button>
+                </div>
+              </div>
+              <div id="snapshot-list-box" class="hairline-list"></div>
+              <div id="snapshot-diff-box" class="log-box">点击任意快照右侧「与当前对比」查看全部发生变化的属性与差值。</div>
+            </div>
+
+            <!-- Panel 4: Audit Log & JSON Export -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">数值修改审计流水 &amp; 预设导出</h2>
+                  <p class="card-desc">完整记录每一次属性写入、预设应用与进程操作</p>
+                </div>
+                <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm" onclick="exportPresetsJson()">导出预设 JSON</button>
+                  <button type="button" class="btn btn-sm" onclick="refreshAuditLogs()">刷新流水</button>
+                </div>
+              </div>
+              <div id="audit-log-box" class="log-box" style="max-height:360px;"></div>
+            </div>
+
+            <!-- Panel 5: v3.0 Unpacked GM / AEUDebugActions Command Encyclopedia (36 Curated Items) -->
+            <div class="card console-span-full">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">解包源码 GM / AEUDebugActions 指令百科 (36项)</h2>
+                  <p class="card-desc">整理自解包 UnLua 调试器与 Shipping C++ 反射入口，清晰标注 C++直通 / 内存桥直改 / CVar存活状态并支持一键执行</p>
+                </div>
+                <span id="gm-encyc-count-badge" class="tag tag-accent">36 项指令</span>
+              </div>
+
+              <div class="table-toolbar">
+                <div id="gm-encyc-cats" class="chip-row" role="group" aria-label="解包 GM 指令分类筛选">
+                  <button type="button" class="chip active" data-gm-cat="all" onclick="selectGmEncycCategory('all')">全部</button>
+                  <button type="button" class="chip" data-gm-cat="combat" onclick="selectGmEncycCategory('combat')">战斗无敌</button>
+                  <button type="button" class="chip" data-gm-cat="time_move" onclick="selectGmEncycCategory('time_move')">流速移动</button>
+                  <button type="button" class="chip" data-gm-cat="monster" onclick="selectGmEncycCategory('monster')">刷怪控怪</button>
+                  <button type="button" class="chip" data-gm-cat="diagnostics" onclick="selectGmEncycCategory('diagnostics')">碰撞跳字诊断</button>
+                  <button type="button" class="chip" data-gm-cat="progression" onclick="selectGmEncycCategory('progression')">角色与道具</button>
+                </div>
+
+                <div class="ab-strip-right">
+                  <label for="gm-encyc-search" class="sr-only">搜索解包 GM 指令百科</label>
+                  <input
+                    type="search"
+                    id="gm-encyc-search"
+                    placeholder="搜索指令 / C++ 符号 / 语法..."
+                    oninput="renderGmEncyclopedia()"
+                  />
+                </div>
+              </div>
+
+              <div class="table-scroll" style="max-height:380px;">
+                <table class="data-table" aria-label="解包源码 GM 与 AEUDebugActions 指令百科表">
+                  <thead>
+                    <tr>
+                      <th>指令说明 / C++ 底层目标</th>
+                      <th>来源分类</th>
+                      <th>实机存活状态</th>
+                      <th>工作台桥接指令</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gm-encyc-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             WORKSPACE 8: GAMEDB (角色养成与配表百科 · v3.0 源码强化版)
+             ================================================================ -->
+        <section id="view-gamedb" class="workspace-pane" aria-labelledby="title-gamedb">
+          <div class="workspace-header">
+            <div>
+              <h1 id="title-gamedb" class="workspace-title">角色养成与配表百科</h1>
+              <p class="workspace-subtitle">全量接入解包 UnLua 源码与实机 Protobuf / UE5 DataTable：支持角色 + 专武(Motive) + 主装备 + 16套启示养成推演与一键写内存，以及 Boss、装备、套装与世界坐标检索。</p>
+            </div>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-sm" onclick="loadGameDb(true)">重新加载解包数据库</button>
+            </div>
+          </div>
+
+          <!-- Top 4 Source-Scale Summary KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>解包脚本源码规模</span>
+                <span class="tag tag-accent">UnLua</span>
+              </div>
+              <div id="gdb-kpi-lua" class="kpi-value">7,300</div>
+              <div id="gdb-kpi-lua-meta" class="kpi-meta">7,300 份解包 Lua 源码</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>解包配表与战斗标签</span>
+                <span class="tag tag-success">DataTable</span>
+              </div>
+              <div id="gdb-kpi-tables" class="kpi-value">87,497</div>
+              <div id="gdb-kpi-tables-meta" class="kpi-meta">87,497 张配表 / 5,719 BGID</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>实机可控角色与专武</span>
+                <span class="tag">养成体系</span>
+              </div>
+              <div id="gdb-kpi-chars" class="kpi-value">21 / 72</div>
+              <div id="gdb-kpi-chars-meta" class="kpi-meta">21 名实机角色 / 72 把专武 · 175 主装备</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label">
+                <span>Boss 怪物与世界关卡</span>
+                <span class="tag tag-warning">世界坐标</span>
+              </div>
+              <div id="gdb-kpi-world" class="kpi-value">123 / 186</div>
+              <div id="gdb-kpi-world-meta" class="kpi-meta">123 类 Boss 怪物 / 186 地图</div>
+            </div>
+          </div>
+
+          <!-- Card 1: Character + Motive + Main Equipment + 16 Epiphany Suits Build Simulator & 1-Click RAM Writer -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">实机角色 + 专武(Motive) + 主装备 + 16套启示 养成数值模拟器与一键写内存</h2>
+                <p class="card-desc">基于实机升级曲线、专武精炼模板、主副词条与队伍异色「白银共鸣 Silver Resonance」解算最终面板，支持一键写入当前实机角色并开启 60Hz 锁定</p>
+              </div>
+              <div class="workspace-actions">
+                <button type="button" class="btn btn-sm" onclick="runCharacterCalc(false)">重算养成面板</button>
+                <button type="button" class="btn btn-primary" onclick="applyCharacterBuildToEntity()">一键写入当前实机角色并锁定</button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="calc-char-select">实机角色 (Character)</label>
+                  <select id="calc-char-select" onchange="runCharacterCalc(false)"></select>
+                </div>
+
+                <div class="field">
+                  <label for="calc-char-lv">角色等级 (1 ~ 80)</label>
+                  <div class="control-row-bar">
+                    <label for="calc-char-lv-rng" class="sr-only">角色等级滑条</label>
+                    <input
+                      type="range"
+                      id="calc-char-lv-rng"
+                      min="1"
+                      max="80"
+                      step="1"
+                      value="80"
+                      oninput="document.getElementById('calc-char-lv').value=this.value"
+                      onchange="runCharacterCalc(false)"
+                    />
+                    <div class="input-unit-group">
+                      <input
+                        type="number"
+                        id="calc-char-lv"
+                        class="num-input"
+                        min="1"
+                        max="80"
+                        value="80"
+                        onchange="document.getElementById('calc-char-lv-rng').value=this.value; runCharacterCalc(false)"
+                      />
+                      <span class="unit-suffix">Lv</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="calc-motive-select">专武 / 动机 (Motive · 72把)</label>
+                  <select id="calc-motive-select" onchange="runCharacterCalc(false)"></select>
+                </div>
+
+                <div class="field">
+                  <label for="calc-motive-lv">专武等级 (1~80) &amp; 精炼阶数 (1~5)</label>
+                  <div class="control-row-bar">
+                    <div class="input-unit-group">
+                      <input
+                        type="number"
+                        id="calc-motive-lv"
+                        class="num-input"
+                        min="1"
+                        max="80"
+                        value="80"
+                        aria-label="专武等级"
+                        onchange="runCharacterCalc(false)"
+                      />
+                      <span class="unit-suffix">Lv</span>
+                    </div>
+                    <label for="calc-motive-refine" class="sr-only">专武精炼阶数</label>
+                    <select id="calc-motive-refine" onchange="runCharacterCalc(false)" aria-label="选择专武精炼阶数">
+                      <option value="1">精炼 1 阶 (R1)</option>
+                      <option value="2">精炼 2 阶 (R2)</option>
+                      <option value="3">精炼 3 阶 (R3)</option>
+                      <option value="4">精炼 4 阶 (R4)</option>
+                      <option value="5">精炼 5 阶 (R5 满精)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="calc-equip-select">主装备 (Main Equipment · 175件)</label>
+                  <select id="calc-equip-select" onchange="runCharacterCalc(false)"></select>
+                </div>
+
+                <div class="field">
+                  <label for="calc-suit-select">4件套启示套装 (Epiphany Suit · 16套)</label>
+                  <select id="calc-suit-select" onchange="onCalcSuitChange()"></select>
+                </div>
+
+                <div class="field">
+                  <label for="calc-abn-master">异常专精 (ATK_AbnElem_Master 0~600)</label>
+                  <div class="control-row-bar">
+                    <label for="calc-abn-rng" class="sr-only">元素异常专精滑条</label>
+                    <input
+                      type="range"
+                      id="calc-abn-rng"
+                      min="0"
+                      max="600"
+                      step="10"
+                      value="120"
+                      oninput="document.getElementById('calc-abn-master').value=this.value"
+                      onchange="runCharacterCalc(false)"
+                    />
+                    <div class="input-unit-group">
+                      <input
+                        type="number"
+                        id="calc-abn-master"
+                        class="num-input"
+                        min="0"
+                        max="600"
+                        step="10"
+                        value="120"
+                        onchange="document.getElementById('calc-abn-rng').value=this.value; runCharacterCalc(false)"
+                      />
+                      <span class="unit-suffix">点</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-head">
+                    <label for="calc-team-elem">队伍异色元素 (1 ~ 4)</label>
+                    <span id="calc-resonance-badge" class="tag tag-success">白银共鸣 · 3异色</span>
+                  </div>
+                  <select id="calc-team-elem" onchange="runCharacterCalc(false)">
+                    <option value="1">1 种元素 (纯色队)</option>
+                    <option value="2">2 种异色元素</option>
+                    <option value="3" selected>3 种异色元素 (激活白银共鸣)</option>
+                    <option value="4">4 种异色元素 (满编白银共鸣)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div id="calc-suit-desc" class="suit-effect-banner">
+                <strong>启示四件套实机效果：</strong>选择上方任意启示套装即可查看解包本地化 4 件套战斗词缀效果。
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="calc-stat-grid" aria-live="polite">
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>最大生命 MAXHP</span><span class="mono">#1</span></div>
+                  <div id="calc-out-maxhp" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>总攻击力 ATK</span><span class="mono">#7</span></div>
+                  <div id="calc-out-atk" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>总防御力 DEF</span><span class="mono">#29</span></div>
+                  <div id="calc-out-def" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>暴击率</span><span class="mono">#101</span></div>
+                  <div id="calc-out-crit" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>暴击伤害</span><span class="mono">#102</span></div>
+                  <div id="calc-out-cdmg" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>伤害加成</span><span class="mono">#123</span></div>
+                  <div id="calc-out-dmgadd" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>大招液体上限</span><span class="mono">#189</span></div>
+                  <div id="calc-out-liquid" class="calc-stat-val">--</div>
+                </div>
+                <div class="calc-stat-box">
+                  <div class="calc-stat-label"><span>元素异常评分</span><span class="mono">AbnScore</span></div>
+                  <div id="calc-out-anomaly" class="calc-stat-val">--</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="calc-out-breakdown" class="log-box" aria-live="polite"></div>
+          </div>
+
+          <!-- Card 2: Unpacked Authentic Game Database Explorer -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">解包实机数据库检索</h2>
+                <p class="card-desc">一键检索 Boss 原型并设为 A/B 靶标或下发刷怪、浏览专武与主装备词条、查阅 16 套启示效果及执行 186 张地图 SPT.TP 坐标传送</p>
+              </div>
+              <div id="gamedb-tab-group" class="segmented" role="group" aria-label="解包实机数据库分类标签">
+                <button type="button" class="seg-btn active" data-db-tab="bosses" onclick="switchGameDbTab('bosses')">Boss与精英档案 (123)</button>
+                <button type="button" class="seg-btn" data-db-tab="equips" onclick="switchGameDbTab('equips')">主装备与专武库 (247)</button>
+                <button type="button" class="seg-btn" data-db-tab="suits" onclick="switchGameDbTab('suits')">16套启示套装</button>
+                <button type="button" class="seg-btn" data-db-tab="maps" onclick="switchGameDbTab('maps')">186张世界地图坐标传送</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar">
+              <div class="ab-strip-left" style="flex:1;">
+                <label for="gamedb-search" class="sr-only">检索当前解包数据表</label>
+                <input
+                  type="search"
+                  id="gamedb-search"
+                  style="flex:1; max-width:460px;"
+                  placeholder="搜索 ID / 中英文名称 / 攻击配表 / 关卡路径 / 套装效果..."
+                  oninput="renderGameDbExplorer()"
+                />
+              </div>
+              <span id="gamedb-count-badge" class="tag tag-accent">共 0 条记录</span>
+            </div>
+
+            <div class="table-scroll" style="max-height:420px; overflow:auto;">
+              <table class="data-table" aria-label="解包实机数据库检索表">
+                <thead id="gamedb-thead"></thead>
+                <tbody id="gamedb-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== RIGHT SLIDE-OVER INSPECTOR DRAWER (4D Aggregator) ==================== -->
+  <div id="agg-drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside
+    id="agg-drawer"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="agg-drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="agg-drawer-title" class="card-title">四维乘区聚合检查器</h2>
+        <p id="agg-drawer-sub" class="card-desc">FSPAttributeModAggregatorInfo 内存结构直编</p>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="closeAggDrawer()" aria-label="关闭四维乘区抽屉">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-preview">
+        <div>
+          <div class="ctrl-sub">聚合公式实时预览结果</div>
+          <div id="agg-preview-human" class="kpi-value">--</div>
+        </div>
+        <div class="ctrl-enum">Raw: <span id="agg-preview-raw">--</span></div>
+      </div>
+
+      <div class="field">
+        <label for="agg-formula">聚合公式 (FormulaType)</label>
+        <select id="agg-formula" onchange="updateAggDrawerPreview()">
+          <option value="1">1 = 先加后乘 (Base + ΣAdd) × (1 + ΣMulti)</option>
+          <option value="0">0 = 先乘后加 Base × (1 + ΣMulti) + ΣAdd</option>
+          <option value="2">2 = 纯累加模式 Base + ΣAdd</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="agg-base">基础定点值 (BaseValue_Additive)</label>
+        <input type="number" id="agg-base" value="0" oninput="updateAggDrawerPreview()" />
+        <span class="field-hint">角色白值或初始定点值 (万分比属性 10000 = 100%)</span>
+      </div>
+
+      <div class="field">
+        <label for="agg-def-add">默认加算修正 (DefaultMod_Additive)</label>
+        <input type="number" id="agg-def-add" value="0" oninput="updateAggDrawerPreview()" />
+        <span class="field-hint">武器 / 圣遗物固定加算词条汇总</span>
+      </div>
+
+      <div class="field">
+        <label for="agg-def-multi">默认乘算万分比 (DefaultMod_Multi)</label>
+        <input type="number" id="agg-def-multi" value="0" oninput="updateAggDrawerPreview()" />
+        <span class="field-hint">10000 代表 +100% 乘算倍率加成</span>
+      </div>
+
+      <div class="field">
+        <label for="agg-temp-add">临时测试加算值 (OtherMod_Add_Temp)</label>
+        <input type="number" id="agg-temp-add" value="0" oninput="updateAggDrawerPreview()" />
+        <span class="field-hint">战斗内临时 Buff 加算注入</span>
+      </div>
+
+      <div class="field">
+        <label for="agg-temp-multi">临时测试乘算万分比 (OtherMod_Multi_Temp)</label>
+        <input type="number" id="agg-temp-multi" value="0" oninput="updateAggDrawerPreview()" />
+        <span class="field-hint">战斗内临时 Buff 乘算万分比注入</span>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <label class="switch-label">
+        <input type="checkbox" id="agg-lock" class="switch-input" checked />
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>写入后 60Hz 锁定</span>
+      </label>
+      <div class="workspace-actions">
+        <button type="button" class="btn btn-sm" onclick="closeAggDrawer()">取消</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="submitAggDrawer()">写入客户端内存</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast-container" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
