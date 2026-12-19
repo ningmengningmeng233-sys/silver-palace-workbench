@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>白银之城 数值测试与实时调参工作台 v3.0</title>
+  <title>白银之城 数值测试与实时调参工作台 v3.5</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -20,7 +20,7 @@
         </div>
         <div class="brand-copy">
           <div class="brand-name">白银之城数值工作台</div>
-          <div class="brand-meta">SPProject · v3.0 源码强化版</div>
+          <div class="brand-meta">SPProject · v3.5 增强版</div>
         </div>
       </div>
 
@@ -179,6 +179,14 @@
             <div id="quick-jump-menu" class="quick-jump-menu" role="listbox" aria-label="快速跳转搜索结果"></div>
           </div>
 
+          <button type="button" id="btn-topbar-hotkeys" class="btn btn-sm btn-subtle" onclick="openHotkeysModal()" title="配置游戏内全局快捷键（无需切屏）">
+            <span id="topbar-hk-label">全局热键</span>
+          </button>
+
+          <button type="button" class="btn btn-sm btn-subtle" onclick="openQrRemoteModal()" title="手机扫码打开触控遥控台">
+            <span>手机扫码遥控</span>
+          </button>
+
           <button type="button" class="btn btn-sm" onclick="refreshAll(true)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"></polyline>
@@ -302,6 +310,27 @@
             <div class="ab-strip-right">
               <button type="button" class="btn btn-sm btn-subtle" onclick="jumpToAbReport()">跳转到 A/B 深度对比报告</button>
               <button type="button" class="btn btn-sm btn-danger" onclick="resetAllPlatformDefaults()">一键还原默认值</button>
+            </div>
+          </div>
+
+          <!-- v3.5 Live DPS & Hit Damage Telemetry Waveform Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">实时秒伤 DPS 与命中伤害走势波形</h2>
+                <p class="card-desc">蓝线：实时 DPS · 绿虚线：单次命中伤害 · 橙竖线：A/B 方案切换节点（仅在采样更新时重绘，零空转开销）</p>
+              </div>
+              <div class="workspace-actions">
+                <span class="tele-inline">当前 <strong id="chart-dps-cur">--</strong></span>
+                <span class="tele-inline">峰值 <strong id="chart-dps-peak">--</strong></span>
+                <span class="tele-inline">均值 <strong id="chart-dps-avg">--</strong></span>
+                <span class="tele-inline">峰值命中 <strong id="chart-hit-peak">--</strong></span>
+                <button type="button" id="btn-dps-chart-pause" class="btn btn-sm" onclick="toggleDpsChartPause()">暂停记录</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="clearDpsChart()">清空</button>
+              </div>
+            </div>
+            <div class="v35-chart-wrap">
+              <canvas id="live-dps-canvas" aria-label="实时 DPS 与命中伤害曲线图"></canvas>
             </div>
           </div>
 
@@ -623,7 +652,10 @@
                   <h2 class="card-title">团队一键测试预设</h2>
                   <p class="card-desc">策划与 QA 常用标准测试环境，点击即刻下发至客户端</p>
                 </div>
-                <button type="button" class="btn btn-sm btn-primary" onclick="togglePresetSaveForm()">+ 保存当前状态为预设</button>
+                <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm" onclick="triggerImportPresets()">导入预设 JSON</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="togglePresetSaveForm()">+ 保存当前状态为预设</button>
+                </div>
               </div>
 
               <div id="preset-save-bar" class="control-row" hidden>
@@ -1212,7 +1244,39 @@
                 <label for="mem-manual-val" class="sr-only">直接写入的新数值</label>
                 <input type="number" id="mem-manual-val" class="num-input" step="any" placeholder="新数值" />
                 <button type="button" class="btn btn-sm btn-warning" onclick="memWriteManual()">直接写入该地址</button>
+                <button type="button" class="btn btn-sm btn-subtle" onclick="bookmarkManualAddress()">★ 加入收藏夹</button>
               </div>
+            </div>
+          </div>
+
+          <!-- v3.5 Persistent Memory Address Watchlist (Cheat Table) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">内存地址收藏夹 (Watchlist / Cheat Table)</h2>
+                <p class="card-desc">持久化保存常用动态地址，支持中文备注、60Hz 独立冻结与 JSON 地址表导入导出（重新扫描不丢失）</p>
+              </div>
+              <div class="workspace-actions">
+                <span id="watchlist-count-badge" class="tag tag-accent">已收藏: 0</span>
+                <button type="button" class="btn btn-sm" onclick="exportWatchlistJson()">导出地址表</button>
+                <button type="button" class="btn btn-sm" onclick="triggerImportWatchlist()">导入地址表</button>
+                <input type="file" id="watchlist-import-file" accept=".json" hidden onchange="handleImportWatchlistFile(event)" />
+              </div>
+            </div>
+            <div class="table-scroll" style="max-height:300px;">
+              <table class="data-table" aria-label="持久化内存地址收藏夹表">
+                <thead>
+                  <tr>
+                    <th>自定义备注</th>
+                    <th>内存地址 (Hex)</th>
+                    <th>类型</th>
+                    <th>目标数值</th>
+                    <th>冻结</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="watchlist-table-body"></tbody>
+              </table>
             </div>
           </div>
 
@@ -1405,11 +1469,33 @@
                   <p class="card-desc">完整记录每一次属性写入、预设应用与进程操作</p>
                 </div>
                 <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm" onclick="triggerImportPresets()">导入预设 JSON</button>
                   <button type="button" class="btn btn-sm" onclick="exportPresetsJson()">导出预设 JSON</button>
                   <button type="button" class="btn btn-sm" onclick="refreshAuditLogs()">刷新流水</button>
+                  <input type="file" id="presets-import-file" accept=".json" hidden onchange="handleImportPresetsFile(event)" />
                 </div>
               </div>
               <div id="audit-log-box" class="log-box" style="max-height:360px;"></div>
+            </div>
+
+            <!-- v3.5 Non-Destructive UE 5.4.1 Engine.ini Graphics & Anti-Stutter Tweaks -->
+            <div class="card console-span-full">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Engine.ini 无损画质与防卡顿预设 (零注入配置优化)</h2>
+                  <p class="card-desc">仅在客户端 Engine.ini 写入带标记的独立配置块，首次自动备份，随时一键无损卸载恢复原版画质</p>
+                </div>
+                <div class="workspace-actions">
+                  <button type="button" class="btn btn-sm" onclick="loadEngineIniStatus()">刷新状态</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="unmountEngineIniTweaks()">一键无损卸载还原</button>
+                </div>
+              </div>
+              <div class="control-row">
+                <div id="engine-ini-status-banner" class="ctrl-sub">正在检测 Engine.ini 状态...</div>
+              </div>
+              <div class="card-body">
+                <div id="engine-ini-presets-grid" class="v35-ini-grid"></div>
+              </div>
             </div>
 
             <!-- Panel 5: v3.0 Unpacked GM / AEUDebugActions Command Encyclopedia (36 Curated Items) -->
@@ -1651,8 +1737,15 @@
             </div>
 
             <div class="control-row">
-              <div id="calc-suit-desc" class="suit-effect-banner">
-                <strong>启示四件套实机效果：</strong>选择上方任意启示套装即可查看解包本地化 4 件套战斗词缀效果。
+              <div class="ab-strip-left" style="justify-content:space-between; width:100%;">
+                <div id="calc-suit-desc" class="suit-effect-banner" style="flex:1;">
+                  <strong>启示四件套实机效果：</strong>选择上方任意启示套装即可查看解包本地化 4 件套战斗词缀效果。
+                </div>
+                <label class="switch-label" style="margin-left:12px;">
+                  <input type="checkbox" id="chk-calc-suit-buff" class="switch-input" checked onchange="runCharacterCalc(false)" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span>计入启示四件套实战触发效果</span>
+                </label>
               </div>
             </div>
 
@@ -1694,6 +1787,42 @@
             </div>
 
             <div id="calc-out-breakdown" class="log-box" aria-live="polite"></div>
+            <div id="calc-diag-box" class="v35-diag-box"></div>
+          </div>
+
+          <!-- v3.5 Auto Build Optimizer (72 Motives x 175 Main Equip x 16 Authentic Suits) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">一键自动求最优毕业配装 (Auto Build Optimizer)</h2>
+                <p class="card-desc">基于全量 72 专武 × 175 主装备 × 16 套真实启示特效毫秒级遍历，输出 Top-5 最优毕业组合与副词条边际收益诊断</p>
+              </div>
+              <div class="workspace-actions">
+                <span id="opt-meta-badge" class="tag tag-accent">待求解</span>
+                <button type="button" id="btn-run-optimizer" class="btn btn-sm btn-primary" onclick="runAutoBuildOptimizer()">一键求解最优 Top-5 配装</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="ab-strip-left">
+                <label for="opt-objective" class="ctrl-name">优化目标</label>
+                <select id="opt-objective">
+                  <option value="dps">最高期望输出 (DPS 综合最优)</option>
+                  <option value="crit">最高暴击爆发 (高暴伤核爆)</option>
+                  <option value="break">最高破势击破 (破韧/追击向)</option>
+                  <option value="ehp">最高有效生命 (极限坦克生存)</option>
+                </select>
+                <label for="opt-min-rarity" class="ctrl-name">装备品质筛选</label>
+                <select id="opt-min-rarity">
+                  <option value="5">仅 5★ 金色装备/专武</option>
+                  <option value="4" selected>4★ 及以上</option>
+                  <option value="1">全品质不限</option>
+                </select>
+              </div>
+            </div>
+            <div id="opt-results-box" class="hairline-list">
+              <div class="control-row"><span class="ctrl-sub">选择上方角色与等级后，点击右上角「一键求解最优 Top-5 配装」即可自动给出毕业方案并一键写入实机内存。</span></div>
+            </div>
+            <div id="opt-diag-box" class="v35-diag-box"></div>
           </div>
 
           <!-- Card 2: Unpacked Authentic Game Database Explorer -->
@@ -1823,7 +1952,86 @@
     </div>
   </aside>
 
+  <!-- ==================== v3.5 MODALS: PHONE QR REMOTE & GLOBAL HOTKEYS ==================== -->
+  <div id="v35-qr-modal" class="v35-modal-backdrop" hidden onclick="if(event.target===this)closeQrRemoteModal()">
+    <div class="v35-modal" role="dialog" aria-modal="true" aria-labelledby="v35-qr-title">
+      <div class="drawer-header">
+        <div>
+          <h2 id="v35-qr-title" class="card-title">手机 / 平板扫码遥控（零切屏操控）</h2>
+          <p class="card-desc">100% 本地离线生成二维码，手机与电脑连接同一 Wi-Fi 即可打开大按钮触控面板</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeQrRemoteModal()">关闭</button>
+      </div>
+      <div class="v35-modal-body">
+        <div style="margin-bottom:10px;"><span id="qr-lan-status" class="tag">检测网络中...</span></div>
+        <div class="v35-qr-stage">
+          <div id="qr-svg-box" class="v35-qr-frame"></div>
+          <div class="v35-qr-side">
+            <div class="field">
+              <label for="qr-remote-url">手机触控精简页地址（推荐扫码）</label>
+              <div class="control-row-bar">
+                <input type="text" id="qr-remote-url" class="mono" readonly style="flex:1;" />
+                <button type="button" class="btn btn-sm btn-primary" onclick="copyTextInput('qr-remote-url','手机遥控地址')">复制</button>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="qr-lan-url">完整电脑版局域网地址</label>
+              <div class="control-row-bar">
+                <input type="text" id="qr-lan-url" class="mono" readonly style="flex:1;" />
+                <button type="button" class="btn btn-sm" onclick="copyTextInput('qr-lan-url','局域网地址')">复制</button>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <a href="/remote" target="_blank" class="btn btn-sm btn-subtle">在本机浏览器预览手机遥控页 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="v35-hk-modal" class="v35-modal-backdrop" hidden onclick="if(event.target===this)closeHotkeysModal()">
+    <div class="v35-modal v35-modal-lg" role="dialog" aria-modal="true" aria-labelledby="v35-hk-title">
+      <div class="drawer-header">
+        <div>
+          <h2 id="v35-hk-title" class="card-title">Windows 游戏内全局热键管理（无需 Alt+Tab 切屏）</h2>
+          <p class="card-desc">基于系统原生 RegisterHotKey，开启后可在全屏游戏内随时触发无敌、0CD、子弹时间与 A/B 瞬切</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeHotkeysModal()">关闭</button>
+      </div>
+      <div class="v35-modal-body">
+        <div class="ab-strip" style="margin-bottom:12px;">
+          <label class="switch-label">
+            <input type="checkbox" id="sw-global-hotkeys" class="switch-input" onchange="saveHotkeysConfig()" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <strong>启用系统级全局热键监听</strong>
+          </label>
+          <span id="hk-status-badge" class="tag">加载中...</span>
+        </div>
+        <div class="table-scroll" style="max-height:320px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>快捷动作</th>
+                <th>按键组合（如 Ctrl+Alt+F1）</th>
+                <th>启用</th>
+                <th>注册状态</th>
+                <th>测试</th>
+              </tr>
+            </thead>
+            <tbody id="hk-bindings-tbody"></tbody>
+          </table>
+        </div>
+        <div class="workspace-actions" style="margin-top:12px; justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" onclick="closeHotkeysModal()">取消</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveHotkeysConfig()">保存并应用热键</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" aria-live="polite"></div>
   <script src="/app.js"></script>
+  <script src="/v35_addons.js"></script>
 </body>
 </html>

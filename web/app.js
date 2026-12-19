@@ -617,6 +617,7 @@ async function pollTelemetry() {
     const st = await apiGet("/api/v1/status");
     if (st && st.ok) {
       updateTelemetryUI(st);
+      if (typeof window.onV35Telemetry === "function") window.onV35Telemetry(st);
       const nowOnline = Boolean(st.bridge_online);
       const nowPid = Number((st.live && st.live.pid) || 0);
       const nowEntCnt = Number((st.live && st.live.entity_count) || 0);
@@ -1972,6 +1973,7 @@ async function activateAbSlot(slot) {
     entity_id: gCurrentEntityId,
   });
   setAbActiveIndicator(slot);
+  if (typeof window.onV35AbSwitch === "function") window.onV35AbSwitch(slot);
   if (res.ok) {
     toast(`已实时切换客户端生效数值至 [方案 ${slot}]`);
     await refreshAll(false);
@@ -2603,11 +2605,18 @@ function renderMemCandidates(res) {
           />
         </td>
         <td>
-          <button
-            type="button"
-            class="btn btn-sm btn-primary"
-            onclick="memWriteRow('${escapeHtml(addr)}', '${escapeHtml(rowType)}', 'mem-w-${idx}')"
-          >写入内存</button>
+          <div class="workspace-actions">
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              onclick="memWriteRow('${escapeHtml(addr)}', '${escapeHtml(rowType)}', 'mem-w-${idx}')"
+            >写入内存</button>
+            <button
+              type="button"
+              class="btn btn-sm btn-subtle"
+              onclick="bookmarkMemAddress('${escapeHtml(addr)}', '${escapeHtml(rowType)}', '${escapeHtml(String(curVal ?? ""))}')"
+            >★ 收藏</button>
+          </div>
         </td>
       </tr>
     `;
@@ -2841,7 +2850,7 @@ async function launchRealGame() {
     if (res.bridge_online && res.inject_result && res.inject_result.pid) {
       toast(`已拉起并自动挂载至游戏主进程 PID=${res.inject_result.pid} (外部60Hz内存直连)`);
     } else {
-      toast(`已启动客户端引导进程 (PID=${res.launched_pid})，后台自动侦测将在主进程就绪后自动连接`);
+      toast(res.launch_hint || `已启动客户端引导进程 (PID=${res.launched_pid})，后台自动侦测将在主进程就绪后自动连接`, "warn");
     }
     await refreshAll(false);
   } else {
@@ -3061,7 +3070,11 @@ async function loadSnapshots() {
         <div class="preset-name">#${s.id} ${escapeHtml(s.name)}</div>
         <div class="preset-desc">${escapeHtml(s.entity_name)} · ${escapeHtml(new Date(s.created_at * 1000).toLocaleString())}</div>
       </div>
-      <button type="button" class="btn btn-sm btn-subtle" onclick="diffSnapshot(${s.id})">与当前对比 Δ</button>
+      <div class="workspace-actions">
+        <button type="button" class="btn btn-sm btn-subtle" onclick="diffSnapshot(${s.id})">对比 Δ</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="restoreSnapshot(${s.id})">一键回滚</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteSnapshot(${s.id})">删除</button>
+      </div>
     </div>
   `).join("");
 }
@@ -3341,6 +3354,7 @@ async function runCharacterCalc(applyToEntity = false) {
     motive_refine: Math.min(5, Math.max(1, parseInt(document.getElementById("calc-motive-refine")?.value, 10) || 1)),
     main_equip_id: parseInt(document.getElementById("calc-equip-select")?.value, 10) || 0,
     suit_id: parseInt(document.getElementById("calc-suit-select")?.value, 10) || 0,
+    include_suit_buff: Boolean(document.getElementById("chk-calc-suit-buff")?.checked ?? true),
     abn_elem_master: Math.min(600, Math.max(0, parseFloat(document.getElementById("calc-abn-master")?.value) || 0)),
     team_element_count: teamElem,
     apply_to_entity: Boolean(applyToEntity),
@@ -3349,6 +3363,9 @@ async function runCharacterCalc(applyToEntity = false) {
 
   const res = await apiPost("/api/v1/character_calc", payload);
   const p = (res && res.ok && res.panel) ? res.panel : computeLocalCharacterPanelFallback(payload);
+  if (res && res.diagnostics && typeof renderSubstatDiagnostics === "function") {
+    renderSubstatDiagnostics(res.diagnostics, "calc-diag-box");
+  }
 
   const setVal = (id, v) => {
     const el = document.getElementById(id);

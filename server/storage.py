@@ -204,6 +204,22 @@ class PlatformStorage:
                     detail_json TEXT NOT NULL,
                     created_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS mem_watchlist (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    label TEXT NOT NULL,
+                    address TEXT NOT NULL UNIQUE,
+                    value_type TEXT NOT NULL DEFAULT 'int32',
+                    last_value TEXT NOT NULL DEFAULT '',
+                    locked INTEGER NOT NULL DEFAULT 0,
+                    note TEXT NOT NULL DEFAULT '',
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS kv_settings (
+                    key TEXT PRIMARY KEY,
+                    value_json TEXT NOT NULL,
+                    updated_at REAL NOT NULL
+                );
                 """
             )
             now = time.time()
@@ -355,3 +371,146 @@ class PlatformStorage:
                 d["detail"] = json.loads(d.pop("detail_json"))
                 out.append(d)
             return out
+
+    def import_presets(self, presets_list: List[Dict[str, Any]]) -> Dict[str, Any]:
+        imported = 0
+        updated = 0
+        skipped = 0
+        now = time.time()
+        with self._lock, self._connect() as conn:
+            for item in presets_list:
+                if not isinstance(item, dict):
+                    skipped += 1
+                    continue
+                name = str(item.get("name") or "").strip()
+                payload = item.get("payload")
+                if not name or not isinstance(payload, dict):
+                    skipped += 1
+                    continue
+                category = str(item.get("category") or "custom").strip() or "custom"
+                desc = str(item.get("description") or "").strip()
+                payload_s = json.dumps(payload, ensure_ascii=False)
+                existing = conn.execute("SELECT id, is_builtin FROM presets WHERE name = ?", (name,)).fetchone()
+                if existing:
+                    if existing["is_builtin"]:
+                        skipped += 1
+                        continue
+                    conn.execute(
+                        "UPDATE presets SET category=?, description=?, payload_json=?, updated_at=? WHERE id=?",
+                        (category, desc, payload_s, now, existing["id"]),
+                    )
+                    updated += 1
+                else:
+                    conn.execute(
+                        "INSERT INTO presets (name, category, description, is_builtin, payload_json, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?, ?)",
+                        (name, category, desc, payload_s, now, now),
+                    )
+                    imported += 1
+            conn.commit()
+        return {"ok": True, "imported": imported, "updated": updated, "skipped": skipped}
+
+    def delete_snapshot(self, snap_id: int) -> bool:
+        with self._lock, self._connect() as conn:
+            cur = conn.execute("DELETE FROM snapshots WHERE id = ?", (snap_id,))
+            conn.commit()
+            return cur.rowcount > 0
+
+    def list_mem_watchlist(self) -> List[Dict[str, Any]]:
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT id, label, address, value_type, last_value, locked, note, updated_at FROM mem_watchlist ORDER BY id DESC"
+            ).fetchall()
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["locked"] = bool(d["locked"])
+                out.append(d)
+            return out
+
+    def upsert_mem_watch_item(
+        self,
+        address: str,
+        label: str = "",
+        value_type: str = "int32",
+        last_value: str = "",
+        locked: bool = False,
+        note: str = "",
+    ) -> Dict[str, Any]:
+        addr = str(address or "").strip()
+        if not addr:
+            raise ValueError("empty_address")
+        if not addr.lower().startswith("0x"):
+            addr = "0x" + addr
+        addr_norm = "0x" + addr[2:].upper()
+        lbl = str(label or "").strip() or f"地址 {addr_norm[-8:]}"
+        vtype = str(value_type or "int32").strip().lower()
+        if vtype not in ("int32", "int64", "float", "double"):
+            vtype = "int32"
+        now = time.time()
+        with self._lock, self._connect() as conn:
+            existing = conn.execute("SELECT id FROM mem_watchlist WHERE address = ?", (addr_norm,)).fetchone()
+            if existing:
+                conn.execute(
+                    "UPDATE mem_watchlist SET label=?, value_type=?, last_value=?, locked=?, note=?, updated_at=? WHERE id=?",
+                    (lbl, vtype, str(last_value), 1 if locked else 0, str(note or ""), now, existing["id"]),
+                )
+                wid = existing["id"]
+            else:
+                cur = conn.execute(
+                    "INSERT INTO mem_watchlist (label, address, value_type, last_value, locked, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (lbl, addr_norm, vtype, str(last_value), 1 if locked else 0, str(note or ""), now, now),
+                )
+                wid = cur.lastrowid
+            conn.commit()
+            row = conn.execute("SELECT id, label, address, value_type, last_value, locked, note, updated_at FROM mem_watchlist WHERE id = ?", (wid,)).fetchone()
+        d = dict(row)
+        d["locked"] = bool(d["locked"])
+        return d
+
+    def delete_mem_watch_item(self, item_id: int) -> bool:
+        with self._lock, self._connect() as conn:
+            cur = conn.execute("DELETE FROM mem_watchlist WHERE id = ?", (item_id,))
+            conn.commit()
+            return cur.rowcount > 0
+
+    def import_mem_watchlist(self, items: List[Dict[str, Any]]) -> Dict[str, Any]:
+        imported = 0
+        skipped = 0
+        for it in items:
+            if not isinstance(it, dict) or not str(it.get("address") or "").strip():
+                skipped += 1
+                continue
+            try:
+                self.upsert_mem_watch_item(
+                    address=str(it.get("address") or ""),
+                    label=str(it.get("label") or ""),
+                    value_type=str(it.get("value_type") or "int32"),
+                    last_value=str(it.get("last_value") or ""),
+                    locked=bool(it.get("locked", False)),
+                    note=str(it.get("note") or ""),
+                )
+                imported += 1
+            except Exception:
+                skipped += 1
+        return {"ok": True, "imported": imported, "skipped": skipped}
+
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        with self._lock, self._connect() as conn:
+            row = conn.execute("SELECT value_json FROM kv_settings WHERE key = ?", (key,)).fetchone()
+            if not row:
+                return default
+            try:
+                return json.loads(row["value_json"])
+            except Exception:
+                return default
+
+    def set_setting(self, key: str, value: Any) -> None:
+        now = time.time()
+        val_s = json.dumps(value, ensure_ascii=False)
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "INSERT INTO kv_settings (key, value_json, updated_at) VALUES (?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at",
+                (key, val_s, now),
+            )
+            conn.commit()

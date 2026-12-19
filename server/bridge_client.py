@@ -222,7 +222,7 @@ class BridgeController:
                 return os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(p))))
             if low == "silverpalaceclient.exe":
                 return os.path.dirname(p)
-            if low in ("launcher.exe", "silverpalacelauncherglobal.exe"):
+            if low in ("launcher.exe", "silverpalacelauncherglobal.exe", "silverpalacelaunchercn.exe"):
                 par = os.path.dirname(p)
                 if os.path.isdir(os.path.join(par, "Silver Palace")):
                     return os.path.join(par, "Silver Palace")
@@ -244,23 +244,58 @@ class BridgeController:
         boot = os.path.join(cand, "SilverPalaceClient.exe")
         return os.path.isfile(ship) or os.path.isfile(boot)
 
-    def _find_official_launcher_in_root(self, launcher_root: str) -> str:
-        direct = os.path.join(launcher_root, "Launcher.exe")
-        if os.path.isfile(direct):
-            return direct
-        direct2 = os.path.join(launcher_root, "SilverPalaceLauncherGlobal.exe")
-        if os.path.isfile(direct2):
-            return direct2
-        if os.path.isdir(launcher_root):
+    @staticmethod
+    def _fixed_local_drives() -> List[str]:
+        """Fast Win32 fixed-drive enumeration (skips slow/disconnected network & CD-ROM drives)."""
+        if os.name == "nt":
             try:
-                subdirs = sorted(os.listdir(launcher_root), reverse=True)
-                for sd in subdirs:
-                    cand = os.path.join(launcher_root, sd, "SilverPalaceLauncherGlobal.exe")
-                    if os.path.isfile(cand):
-                        return cand
+                import ctypes
+                k32 = ctypes.windll.kernel32
+                mask = int(k32.GetLogicalDrives())
+                drives: List[str] = []
+                for idx in range(26):
+                    if mask & (1 << idx):
+                        drv = f"{chr(ord('A') + idx)}:\\"
+                        # DRIVE_FIXED = 3, DRIVE_REMOVABLE = 2 (skip DRIVE_REMOTE=4, CDROM=5)
+                        if int(k32.GetDriveTypeW(drv)) == 3:
+                            drives.append(drv)
+                if drives:
+                    return drives
             except Exception:
                 pass
-        return direct
+        return [f"{chr(c)}:\\" for c in range(ord("C"), ord("Z") + 1) if os.path.exists(f"{chr(c)}:\\")]
+
+    def _find_official_launcher_in_root(self, launcher_root: str) -> str:
+        # Check Global & CN launcher executables inside launcher_root and standard CN launcher dirs
+        launcher_names = ("Launcher.exe", "SilverPalaceLauncherGlobal.exe", "SilverPalaceLauncherCN.exe")
+        for nm in launcher_names:
+            cand = os.path.join(launcher_root, nm)
+            if os.path.isfile(cand):
+                return cand
+        if os.path.isdir(launcher_root):
+            try:
+                subdirs = sorted(os.listdir(launcher_root), reverse=True)[:40]
+                for sd in subdirs:
+                    for nm in launcher_names:
+                        cand = os.path.join(launcher_root, sd, nm)
+                        if os.path.isfile(cand):
+                            return cand
+            except Exception:
+                pass
+        # Fast fallback: check common CN / Global launcher dirs on fixed local drives only
+        for drv in self._fixed_local_drives():
+            for base_dir in (
+                os.path.join(drv, "Program Files", "SilverPalaceLauncherCN"),
+                os.path.join(drv, "Program Files (x86)", "SilverPalaceLauncherCN"),
+                os.path.join(drv, "SilverPalaceLauncherCN"),
+                os.path.join(drv, "Program Files", "SilverPalaceLauncherGlobal"),
+                os.path.join(drv, "SilverPalaceLauncherGlobal"),
+            ):
+                for nm in launcher_names:
+                    cand = os.path.join(base_dir, nm)
+                    if os.path.isfile(cand):
+                        return cand
+        return os.path.join(launcher_root, "Launcher.exe")
 
     def auto_discover_game_root(self, initial_hint: str = "") -> str:
         candidates: List[str] = []
@@ -278,28 +313,33 @@ class BridgeController:
             except Exception:
                 pass
 
-        # Relative / sibling directories (if unpacked next to Silver Palace or inside SilverPalaceLauncherGlobal)
+        # Relative / sibling directories (Global & CN client layouts)
         p_par = os.path.dirname(self.platform_root)
         p_par2 = os.path.dirname(p_par)
         candidates.extend([
             os.path.join(self.platform_root, "Silver Palace"),
             os.path.join(p_par, "Silver Palace"),
             os.path.join(p_par, "SilverPalaceLauncherGlobal", "Silver Palace"),
+            os.path.join(p_par, "SilverPalaceLauncherCN", "Silver Palace"),
+            os.path.join(p_par, "SilverPalaceGames", "Silver Palace"),
             os.path.join(p_par2, "Silver Palace"),
         ])
 
-        # Multi-drive automatic scan across C:..Z:
-        for code in range(ord("C"), ord("Z") + 1):
-            drv = f"{chr(code)}:\\"
-            if not os.path.exists(drv):
-                continue
+        # Multi-drive automatic scan across fixed local drives only (Global + CN standard install roots)
+        for drv in self._fixed_local_drives():
             candidates.extend([
                 os.path.join(drv, "SilverPalaceLauncherGlobal", "Silver Palace"),
+                os.path.join(drv, "SilverPalaceLauncherCN", "Silver Palace"),
+                os.path.join(drv, "SilverPalaceGames", "Silver Palace"),
                 os.path.join(drv, "Silver Palace"),
                 os.path.join(drv, "Games", "SilverPalaceLauncherGlobal", "Silver Palace"),
+                os.path.join(drv, "Games", "SilverPalaceLauncherCN", "Silver Palace"),
+                os.path.join(drv, "Games", "SilverPalaceGames", "Silver Palace"),
                 os.path.join(drv, "Games", "Silver Palace"),
                 os.path.join(drv, "Program Files", "SilverPalaceLauncherGlobal", "Silver Palace"),
+                os.path.join(drv, "Program Files", "SilverPalaceLauncherCN", "Silver Palace"),
                 os.path.join(drv, "Program Files (x86)", "SilverPalaceLauncherGlobal", "Silver Palace"),
+                os.path.join(drv, "Program Files (x86)", "SilverPalaceLauncherCN", "Silver Palace"),
             ])
 
         for raw_c in candidates:
@@ -842,6 +882,7 @@ class BridgeController:
             "exe": exe,
             "inject_result": inject_res,
             "bridge_online": self.is_bridge_online(),
+            "launch_hint": "提示：正式版客户端内置启动器令牌校验，跳过官方启动器直启可能在约 8 秒后自动退出；实机使用建议点【唤起官方启动器】进入游戏，工作台会自动挂载。",
         }
 
     # ------------------------------------------------------------------

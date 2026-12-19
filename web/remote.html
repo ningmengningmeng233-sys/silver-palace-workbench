@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>白银之城 · 手机触控遥控台</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #171d27;
+      --card-2: #1f2735;
+      --border: #2a3446;
+      --text: #eef2f8;
+      --muted: #93a1b7;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    }
+    .hdr-title { font-size: 16px; font-weight: 700; }
+    .hdr-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+      background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.35);
+    }
+    .pill.online { background: var(--green-soft); color: var(--green); border-color: rgba(34,197,94,0.35); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); }
+    .kpi-v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 3px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+    }
+    .card-t {
+      font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    select {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+    .tap {
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      gap: 3px; padding: 13px 12px; min-height: 60px; border-radius: 12px;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .tap:active { transform: scale(0.97); }
+    .tap small { font-size: 11px; font-weight: 400; color: var(--muted); }
+    .tap.on { background: var(--accent-soft); border-color: var(--accent); color: #dbeafe; }
+    .tap.on small { color: #93c5fd; }
+    .tap.green { background: var(--green-soft); border-color: rgba(34,197,94,0.45); color: #dcfce7; }
+    .tap.amber { background: var(--amber-soft); border-color: rgba(245,158,11,0.45); color: #fef3c7; }
+    .tap.red { background: var(--red-soft); border-color: rgba(239,68,68,0.45); color: #fee2e2; }
+    .tap.center { align-items: center; text-align: center; min-height: 46px; padding: 10px 6px; }
+
+    .preset-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-top: 1px solid var(--border);
+    }
+    .preset-item:first-child { border-top: none; padding-top: 0; }
+    .preset-name { font-size: 13px; font-weight: 600; }
+    .preset-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .btn-mini {
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--accent);
+      background: var(--accent-soft); color: #dbeafe; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-mini:active { transform: scale(0.96); }
+
+    .foot-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); padding: 4px 2px; }
+    .foot-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      background: #0b1220; color: #f8fafc; border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; max-width: 90vw;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div>
+        <div class="hdr-title">白银之城 · 触控遥控台</div>
+        <div class="hdr-sub" id="rm-sub">局域网实时连接中...</div>
+      </div>
+      <div id="rm-status" class="pill"><span class="dot"></span><span id="rm-status-txt">离线暂存</span></div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-l">实时 DPS</div><div class="kpi-v" id="rm-dps">--</div></div>
+      <div class="kpi"><div class="kpi-l">全局流速</div><div class="kpi-v" id="rm-gtd">1.00x</div></div>
+      <div class="kpi"><div class="kpi-l">60Hz 锁定</div><div class="kpi-v" id="rm-locks">0</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span>当前控制角色</span><button class="btn-mini" style="padding:4px 9px;font-size:12px" onclick="doRescan()">重扫实体</button></div>
+      <select id="rm-entity" onchange="onEntityChange()"></select>
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span>高频战斗开关 (点一下即刻生效)</span></div>
+      <div class="btn-grid-2">
+        <button class="tap" id="tg-god" onclick="toggleMech('god_mode')"><span>受击无敌 + 霸体</span><small id="tg-god-s">关闭</small></button>
+        <button class="tap" id="tg-cd" onclick="toggleMech('zero_cd')"><span>技能零冷却 0CD</span><small id="tg-cd-s">关闭</small></button>
+        <button class="tap" id="tg-stamina" onclick="toggleRt('infinite_team_stamina')"><span>无限小队体力</span><small id="tg-stamina-s">关闭</small></button>
+        <button class="tap" id="tg-chain" onclick="toggleRt('free_chain_skill')"><span>无条件连携/支援</span><small id="tg-chain-s">关闭</small></button>
+        <button class="tap" id="tg-horse" onclick="toggleRt('infinite_horse_stamina')"><span>飞马/坐骑无限耐力</span><small id="tg-horse-s">关闭</small></button>
+        <button class="tap" id="tg-ult" onclick="toggleRt('infinite_ultimate')"><span>大招液体锁满</span><small id="tg-ult-s">关闭</small></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span>全局时间流速快捷档位</span></div>
+      <div class="btn-grid-5">
+        <button class="tap center" data-gtd="0.2" onclick="setGtd(0.2)">0.2x</button>
+        <button class="tap center" data-gtd="0.5" onclick="setGtd(0.5)">0.5x</button>
+        <button class="tap center" data-gtd="1.0" onclick="setGtd(1.0)">1.0x</button>
+        <button class="tap center" data-gtd="2.0" onclick="setGtd(2.0)">2.0x</button>
+        <button class="tap center" data-gtd="3.0" onclick="setGtd(3.0)">3.0x</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span>A / B 方案槽毫秒瞬切 &amp; 瞬时控场</span></div>
+      <div class="btn-grid-2" style="margin-bottom:9px">
+        <button class="tap center" id="btn-ab-a" onclick="activateAb('A')"><span>激活方案槽 A</span></button>
+        <button class="tap center" id="btn-ab-b" onclick="activateAb('B')"><span>激活方案槽 B</span></button>
+      </div>
+      <div class="btn-grid-3">
+        <button class="tap center green" onclick="doAction({fill_ultimate_now:true},'已充满大招')">充满大招</button>
+        <button class="tap center amber" onclick="doAction({monster_stun_all:true},'怪物已满失衡')">怪满失衡</button>
+        <button class="tap center red" onclick="doAction({monster_1hp_all:true},'怪物已削1血')">怪削 1 血</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span>一键套用测试预设</span><button class="btn-mini" style="padding:4px 9px;font-size:12px;border-color:var(--red);background:var(--red-soft);color:#fee2e2" onclick="doResetAll()">一键全还原</button></div>
+      <div id="rm-presets">加载预设中...</div>
+    </section>
+
+    <div class="foot-bar">
+      <span>白银之城数值工作台 v3.5</span>
+      <a href="/">切换到完整电脑版工作台 ↗</a>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    let gEntId = 0;
+    let gMech = {};
+    let gRt = {};
+    let gToastTimer = null;
+
+    function tip(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(gToastTimer);
+      gToastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    async function apiGet(u) {
+      const r = await fetch(u, { cache: "no-store" });
+      return r.json();
+    }
+    async function apiPost(u, body) {
+      const r = await fetch(u, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
+      return r.json();
+    }
+
+    function setBtnState(id, on) {
+      const b = document.getElementById(id);
+      const s = document.getElementById(id + "-s");
+      if (b) b.classList.toggle("on", !!on);
+      if (s) s.textContent = on ? "已开启" : "关闭";
+    }
+
+    async function syncAll() {
+      try {
+        const [st, ents, mech, rt] = await Promise.all([
+          apiGet("/api/v1/status"),
+          apiGet("/api/v1/entities"),
+          apiGet(`/api/v1/mechanics?entity_id=${gEntId}`),
+          apiGet("/api/v1/runtime_systems"),
+        ]);
+        if (st && st.ok) {
+          const live = st.live || {};
+          const online = !!st.bridge_online;
+          const badge = document.getElementById("rm-status");
+          badge.classList.toggle("online", online);
+          document.getElementById("rm-status-txt").textContent = online ? `已连 PID ${live.pid || ""}` : "离线暂存";
+          document.getElementById("rm-sub").textContent = online ? "60Hz 实机直连中" : "未连游戏 · 改动将自动暂存";
+          document.getElementById("rm-dps").textContent = live.last_dps ? Math.round(live.last_dps).toLocaleString() : "--";
+          const gtd = Number(live.global_time_dilation || 1.0);
+          document.getElementById("rm-gtd").textContent = gtd.toFixed(2) + "x";
+          document.getElementById("rm-locks").textContent = String(live.active_attr_locks || 0);
+          document.querySelectorAll("[data-gtd]").forEach(btn => {
+            btn.classList.toggle("on", Math.abs(parseFloat(btn.dataset.gtd) - gtd) < 0.04);
+          });
+          const activeSlot = String(st.active_ab_slot || live.active_slot || "").toUpperCase();
+          document.getElementById("btn-ab-a").classList.toggle("on", activeSlot === "A");
+          document.getElementById("btn-ab-b").classList.toggle("on", activeSlot === "B");
+        }
+        if (ents && ents.ok && Array.isArray(ents.entities)) {
+          const sel = document.getElementById("rm-entity");
+          const curVal = sel.value;
+          if (ents.entities.length > 0 && (!curVal || !ents.entities.some(e => String(e.id) === curVal))) {
+            gEntId = ents.entities[0].id;
+          }
+          sel.innerHTML = ents.entities.map(e => `<option value="${e.id}">${e.name || ("Entity #" + e.id)}</option>`).join("");
+          sel.value = String(gEntId);
+        }
+        if (mech && mech.ok && mech.mechanics) {
+          gMech = mech.mechanics;
+          setBtnState("tg-god", !!gMech.invincible_mode || !!gMech.god_mode);
+          setBtnState("tg-cd", Number(gMech.skill_cooldown_scale ?? 1) <= 0.05);
+        }
+        if (rt && rt.ok) {
+          gRt = rt.runtime_systems || rt;
+          setBtnState("tg-stamina", !!gRt.infinite_team_stamina);
+          setBtnState("tg-chain", !!gRt.free_chain_skill);
+          setBtnState("tg-horse", !!gRt.infinite_horse_stamina);
+          setBtnState("tg-ult", !!gRt.infinite_ultimate);
+        }
+      } catch (e) {}
+    }
+
+    async function loadPresets() {
+      const res = await apiGet("/api/v1/presets");
+      const box = document.getElementById("rm-presets");
+      if (!res || !res.ok || !res.presets) { box.textContent = "加载预设失败"; return; }
+      box.innerHTML = res.presets.map(p => `
+        <div class="preset-item">
+          <div>
+            <div class="preset-name">${p.name.replace(/</g, "&lt;")}</div>
+            <div class="preset-desc">${(p.description || "").slice(0, 56).replace(/</g, "&lt;")}</div>
+          </div>
+          <button class="btn-mini" onclick="applyPreset(${p.id})">套用</button>
+        </div>
+      `).join("");
+    }
+
+    function onEntityChange() {
+      gEntId = parseInt(document.getElementById("rm-entity").value, 10) || 0;
+      syncAll();
+    }
+
+    async function toggleMech(kind) {
+      if (kind === "god_mode") {
+        const nxt = !(gMech.invincible_mode || gMech.god_mode);
+        await apiPost("/api/v1/mechanics/set", { entity_id: gEntId, invincible_mode: nxt, super_armor_infinite: nxt, lock: true });
+        tip(`受击无敌 + 霸体：${nxt ? "已开启" : "已关闭"}`);
+      } else if (kind === "zero_cd") {
+        const nxt = !(Number(gMech.skill_cooldown_scale ?? 1) <= 0.05);
+        await apiPost("/api/v1/mechanics/set", { entity_id: gEntId, skill_cooldown_scale: nxt ? 0 : 1, skill_cost_scale: nxt ? 0 : 1, lock: true });
+        tip(`技能零冷却 & 零消耗：${nxt ? "已开启" : "已关闭"}`);
+      }
+      await syncAll();
+    }
+
+    async function toggleRt(key) {
+      const nxt = !gRt[key];
+      const payload = {};
+      payload[key] = nxt;
+      await apiPost("/api/v1/runtime_systems/set", payload);
+      tip(`${nxt ? "已开启" : "已关闭"}`);
+      await syncAll();
+    }
+
+    async function setGtd(v) {
+      await apiPost("/api/v1/speed/set", { entity_id: gEntId, global_time_dilation: v, lock_global: v !== 1.0 ? 1 : 0 });
+      tip(`全局流速已设为 ${v.toFixed(2)}x`);
+      await syncAll();
+    }
+
+    async function activateAb(slot) {
+      const res = await apiPost("/api/v1/ab/activate", { slot, entity_id: gEntId });
+      tip(res.ok ? `已切换生效至方案槽 ${slot}` : "该槽位尚未记录，请先在电脑端记录");
+      await syncAll();
+    }
+
+    async function doAction(payload, msg) {
+      await apiPost("/api/v1/runtime_systems/set", payload);
+      tip(msg);
+      await syncAll();
+    }
+
+    async function doRescan() {
+      await apiPost("/api/v1/process/rescan", {});
+      tip("已触发场景实体重扫");
+      await syncAll();
+    }
+
+    async function applyPreset(id) {
+      const res = await apiPost("/api/v1/presets/apply", { preset_id: id, entity_id: gEntId });
+      tip(res.ok ? `已套用：${res.preset}` : "套用失败");
+      await syncAll();
+    }
+
+    async function doResetAll() {
+      await apiPost("/api/v1/hotkeys/trigger", { action: "reset_defaults", source: "mobile_remote" });
+      tip("已一键还原所有数值与锁定");
+      await syncAll();
+    }
+
+    syncAll();
+    loadPresets();
+    setInterval(syncAll, 2000);
+  </script>
+</body>
+</html>

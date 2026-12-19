@@ -49,6 +49,8 @@ from formula_engine import (
     aggregate_attribute,
     simulate_combat_damage,
     calculate_authentic_character_panel,
+    optimize_character_build,
+    compute_substat_diagnostics,
 )
 from ab_and_prob_engine import (
     TARGET_TEMPLATES,
@@ -56,6 +58,15 @@ from ab_and_prob_engine import (
     compare_ab_plans,
     simulate_drop_and_crit_distribution,
 )
+from qr_svg import generate_qr_svg
+from hotkey_manager import GlobalHotkeyManager
+from engine_ini_tweaks import (
+    get_engine_ini_status,
+    apply_engine_ini_preset,
+    unmount_engine_ini_tweaks,
+)
+
+WORKBENCH_VERSION = "3.5.0"
 
 DROP_KEY_ALIASES = {
     "Elite_Legendary_Drop_Prob": "EliteMonster_CoreDrop_Prob",
@@ -124,6 +135,101 @@ class PlatformContext:
         real_db = db_path or os.path.join(platform_root, "data", "sp_platform.db")
         self.storage = PlatformStorage(real_db)
         self.bridge = BridgeController(platform_root=platform_root, game_root=game_root, bridge_port=bridge_port)
+        self.bind_host: str = "127.0.0.1"
+        self.listen_port: int = 18080
+        hk_saved = self.storage.get_setting("hotkeys_config", {}) or {}
+        self.hotkeys = GlobalHotkeyManager(
+            dispatcher=self.dispatch_hotkey_action,
+            initial_enabled=bool(hk_saved.get("enabled", False)),
+            initial_bindings=hk_saved.get("bindings"),
+        )
+
+    def _active_primary_entity_id(self) -> int:
+        try:
+            ents = self.bridge.list_entities().get("entities", [])
+            if ents:
+                primary = next((e for e in ents if e.get("is_local_player")), ents[0])
+                return int(primary.get("id", 0) or 0)
+        except Exception:
+            pass
+        return 0
+
+    def dispatch_hotkey_action(self, action: str) -> Dict[str, Any]:
+        ent_id = self._active_primary_entity_id()
+        if action == "toggle_invincible":
+            cur = self.bridge.get_mechanics(ent_id).get("mechanics", {})
+            nxt = not bool(cur.get("invincible_mode", False))
+            res = self.bridge.set_mechanics({
+                "entity_id": ent_id,
+                "invincible_mode": nxt,
+                "super_armor_infinite": nxt,
+                "lock": True,
+            })
+            msg = f"真无敌与霸体：{'已开启' if nxt else '已关闭'}"
+            self.storage.log_audit("hotkey_toggle_invincible", f"entity_{ent_id}", {"enabled": nxt, "result": res})
+            return {"ok": bool(res.get("ok", True)), "enabled": nxt, "message": msg}
+
+        if action == "toggle_zero_cd":
+            cur = self.bridge.get_mechanics(ent_id).get("mechanics", {})
+            is_zero = float(cur.get("skill_cooldown_scale", 1.0)) <= 0.05
+            nxt_zero = not is_zero
+            res = self.bridge.set_mechanics({
+                "entity_id": ent_id,
+                "skill_cooldown_scale": 0.0 if nxt_zero else 1.0,
+                "skill_cost_scale": 0.0 if nxt_zero else 1.0,
+                "lock": True,
+            })
+            msg = f"技能零冷却 & 零消耗：{'已开启' if nxt_zero else '已恢复原值'}"
+            self.storage.log_audit("hotkey_toggle_zero_cd", f"entity_{ent_id}", {"enabled": nxt_zero, "result": res})
+            return {"ok": bool(res.get("ok", True)), "enabled": nxt_zero, "message": msg}
+
+        if action == "toggle_bullet_time":
+            st = self.bridge.get_status().get("live", {})
+            cur_gtd = float(st.get("global_time_dilation", 1.0) or 1.0)
+            to_slow = cur_gtd > 0.5
+            target_gtd = 0.20 if to_slow else 1.0
+            res = self.bridge.set_speed({
+                "entity_id": ent_id,
+                "global_time_dilation": target_gtd,
+                "lock_global": 1 if to_slow else 0,
+            })
+            msg = "全局流速：已切至 0.20x 子弹时间" if to_slow else "全局流速：已恢复 1.00x 原速"
+            self.storage.log_audit("hotkey_toggle_bullet_time", f"entity_{ent_id}", {"gtd": target_gtd, "result": res})
+            return {"ok": bool(res.get("ok", True)), "gtd": target_gtd, "message": msg}
+
+        if action == "swap_ab_slot":
+            st = self.bridge.slot_status()
+            active = str(st.get("active_slot") or "").upper()
+            has_a = bool(st.get("slot_a_captured"))
+            has_b = bool(st.get("slot_b_captured"))
+            if not has_a and not has_b:
+                return {"ok": False, "error": "no_ab_slot_captured", "message": "尚未记录 A/B 槽位，请先在工作台记录方案 A 或 B"}
+            if active == "A" and has_b:
+                nxt_slot = "B"
+            elif active == "B" and has_a:
+                nxt_slot = "A"
+            else:
+                nxt_slot = "B" if has_b else "A"
+            res = self.bridge.slot_activate(nxt_slot)
+            msg = f"A/B 瞬切：已激活方案槽 {nxt_slot}"
+            self.storage.log_audit("hotkey_swap_ab_slot", f"Slot_{nxt_slot}", res)
+            return {"ok": bool(res.get("ok", True)), "active_slot": nxt_slot, "message": msg}
+
+        if action == "monster_stun_all":
+            res = self.bridge.set_runtime_systems({"monster_stun_all": True})
+            msg = "已向场内全部怪物下发一键满失衡晕眩"
+            self.storage.log_audit("hotkey_monster_stun_all", "runtime_subsystems", res)
+            return {"ok": bool(res.get("ok", True)), "message": msg}
+
+        if action == "reset_defaults":
+            res = self.bridge.reset_attributes(ent_id, reset_all=True)
+            self.bridge.set_speed({"entity_id": ent_id, "global_time_dilation": 1.0, "lock_global": 0, "custom_time_dilation": 1.0, "lock_custom": 0})
+            self.bridge.set_mechanics({"entity_id": ent_id, "invincible_mode": False, "super_armor_infinite": False, "skill_cooldown_scale": 1.0, "skill_cost_scale": 1.0, "lock": False})
+            msg = "已一键还原全部数值、流速与锁定状态"
+            self.storage.log_audit("hotkey_reset_defaults", f"entity_{ent_id}", res)
+            return {"ok": True, "message": msg}
+
+        return {"ok": False, "error": f"unknown_hotkey_action: {action}", "message": f"未知快捷键动作: {action}"}
 
     def enrich_entities_response(self, raw_res: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(raw_res, dict) or not isinstance(raw_res.get("entities"), list):
@@ -522,7 +628,44 @@ def make_handler_class(ctx: PlatformContext):
                 live = st.get("live", {})
                 if live.get("active_slot"):
                     st["active_ab_slot"] = live["active_slot"]
+                hk_st = ctx.hotkeys.get_status()
+                st["workbench_version"] = WORKBENCH_VERSION
+                st["hotkeys_enabled"] = hk_st["enabled"]
+                st["hotkeys_registered"] = hk_st["registered_count"]
+                st["hotkey_last_event"] = hk_st["last_event"]
+                st["bind_host"] = ctx.bind_host
+                st["listen_port"] = ctx.listen_port
+                st["is_lan_bound"] = (ctx.bind_host == "0.0.0.0")
                 return self._send_json(st)
+
+            if path == "/api/v1/network/qr":
+                lan_ip = _get_lan_ip()
+                port = int(ctx.listen_port or 18080)
+                is_lan = (ctx.bind_host == "0.0.0.0")
+                local_url = f"http://127.0.0.1:{port}"
+                lan_url = f"http://{lan_ip}:{port}"
+                remote_url = f"http://{lan_ip}:{port}/remote"
+                return self._send_json({
+                    "ok": True,
+                    "lan_ip": lan_ip,
+                    "port": port,
+                    "bind_host": ctx.bind_host,
+                    "is_lan_bound": is_lan,
+                    "local_url": local_url,
+                    "lan_url": lan_url,
+                    "remote_url": remote_url,
+                    "remote_qr_svg": generate_qr_svg(remote_url, size_px=220),
+                    "lan_qr_svg": generate_qr_svg(lan_url, size_px=220),
+                })
+
+            if path == "/api/v1/hotkeys":
+                return self._send_json(ctx.hotkeys.get_status())
+
+            if path == "/api/v1/mem/watchlist":
+                return self._send_json({"ok": True, "items": ctx.storage.list_mem_watchlist()})
+
+            if path == "/api/v1/engine_ini/status":
+                return self._send_json(get_engine_ini_status(ctx.bridge.saved_config_dir))
 
             if path == "/api/v1/entities":
                 return self._send_json(ctx.enrich_entities_response(ctx.bridge.list_entities()))
@@ -595,8 +738,13 @@ def make_handler_class(ctx: PlatformContext):
             if path == "/api/v1/audit":
                 return self._send_json({"ok": True, "logs": ctx.storage.list_audit_logs(100)})
 
-            # 3. Static Web UI Files
-            rel = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
+            # 3. Static Web UI Files (including mobile touch remote /remote)
+            if path in ("/", "/index.html"):
+                rel = "index.html"
+            elif path in ("/remote", "/remote/", "/remote.html"):
+                rel = "remote.html"
+            else:
+                rel = path.lstrip("/")
             full_path = os.path.normpath(os.path.join(ctx.web_dir, rel))
             if not full_path.startswith(os.path.normpath(ctx.web_dir)) or not os.path.isfile(full_path):
                 return self._send_json({"ok": False, "error": "not_found", "path": path}, 404)
@@ -1099,6 +1247,14 @@ def make_handler_class(ctx: PlatformContext):
                 ctx.storage.log_audit("apply_preset", preset["name"], {"entity_id": ent_id, "speed": spd_res, "attrs": attr_res})
                 return self._send_json({"ok": True, "preset": preset["name"], "speed_result": spd_res, "attr_result": attr_res})
 
+            if path == "/api/v1/presets/import":
+                raw_list = body.get("presets") if isinstance(body, dict) else body
+                if not isinstance(raw_list, list):
+                    return self._send_json({"ok": False, "error": "invalid_presets_payload"}, 400)
+                res = ctx.storage.import_presets(raw_list)
+                ctx.storage.log_audit("import_presets", f"{len(raw_list)}_items", res)
+                return self._send_json(res)
+
             if path == "/api/v1/snapshots":
                 ent_id = int(body.get("entity_id", 0))
                 cur = ctx.bridge.get_attributes(ent_id)
@@ -1106,6 +1262,125 @@ def make_handler_class(ctx: PlatformContext):
                 note = str(body.get("note", ""))
                 snap = ctx.storage.save_snapshot(name, str(cur.get("entity_name", f"Entity_{ent_id}")), note, cur)
                 return self._send_json({"ok": True, "snapshot": snap})
+
+            if path == "/api/v1/snapshots/restore":
+                snap_id = int(body.get("snapshot_id", 0) or 0)
+                ent_id = int(body.get("entity_id", 0) or 0)
+                restore_locks = bool(body.get("restore_locks", True))
+                snap = ctx.storage.get_snapshot(snap_id)
+                if not snap:
+                    return self._send_json({"ok": False, "error": "snapshot_not_found"}, 404)
+                st_data = snap.get("state") or {}
+                attrs = st_data.get("attributes", [])
+                items = [
+                    {
+                        "attr_id": int(a["id"]),
+                        "op": "direct",
+                        "value": int(a.get("current", 0)),
+                        "locked": (1 if a.get("locked") else 0) if restore_locks else 0,
+                    }
+                    for a in attrs
+                    if "id" in a
+                ]
+                batch_res = ctx.bridge.batch_set(ent_id, items) if items else {"ok": True, "count": 0}
+                spd_res = None
+                if "global_time_dilation" in st_data or "custom_time_dilation" in st_data or "max_walk_speed" in st_data:
+                    spd_payload: Dict[str, Any] = {"entity_id": ent_id}
+                    if "global_time_dilation" in st_data:
+                        spd_payload["global_time_dilation"] = float(st_data["global_time_dilation"])
+                        spd_payload["lock_global"] = 1 if st_data.get("lock_global_time_dilation") else 0
+                    if "custom_time_dilation" in st_data:
+                        spd_payload["custom_time_dilation"] = float(st_data["custom_time_dilation"])
+                        spd_payload["lock_custom"] = 1 if st_data.get("lock_custom_time_dilation") else 0
+                    if "max_walk_speed" in st_data:
+                        spd_payload["max_walk_speed"] = float(st_data["max_walk_speed"])
+                        spd_payload["lock_walk"] = 1 if st_data.get("lock_max_walk_speed") else 0
+                    spd_res = ctx.bridge.set_speed(spd_payload)
+                ctx.storage.log_audit("restore_snapshot", snap["name"], {"snapshot_id": snap_id, "entity_id": ent_id, "restored_attrs": len(items)})
+                return self._send_json({
+                    "ok": True,
+                    "snapshot_name": snap["name"],
+                    "restored_attrs": len(items),
+                    "attr_result": batch_res,
+                    "speed_result": spd_res,
+                })
+
+            if path == "/api/v1/mem/watchlist":
+                try:
+                    item = ctx.storage.upsert_mem_watch_item(
+                        address=str(body.get("address") or ""),
+                        label=str(body.get("label") or ""),
+                        value_type=str(body.get("value_type") or body.get("type") or "int32"),
+                        last_value=str(body.get("last_value") if body.get("last_value") is not None else body.get("value", "")),
+                        locked=bool(body.get("locked", False)),
+                        note=str(body.get("note") or ""),
+                    )
+                except ValueError as ve:
+                    return self._send_json({"ok": False, "error": str(ve)}, 400)
+                write_res = None
+                if body.get("apply_now") and str(item.get("last_value", "")).strip() != "":
+                    raw_v = item["last_value"]
+                    val_num: Any = float(raw_v) if item["value_type"] in ("float", "double") else int(float(raw_v))
+                    write_res = ctx.bridge.mem_write(item["address"], item["value_type"], val_num, freeze=item["locked"])
+                ctx.storage.log_audit("watchlist_upsert", item["address"], {"label": item["label"], "locked": item["locked"]})
+                return self._send_json({"ok": True, "item": item, "write_result": write_res})
+
+            if path == "/api/v1/mem/watchlist/import":
+                raw_items = body.get("items") if isinstance(body, dict) else body
+                if not isinstance(raw_items, list):
+                    return self._send_json({"ok": False, "error": "invalid_watchlist_payload"}, 400)
+                res = ctx.storage.import_mem_watchlist(raw_items)
+                ctx.storage.log_audit("watchlist_import", f"{len(raw_items)}_items", res)
+                return self._send_json(res)
+
+            if path == "/api/v1/mem/watchlist/apply":
+                addr = str(body.get("address") or "").strip()
+                vtype = str(body.get("value_type") or "int32").strip().lower()
+                raw_v = body.get("value")
+                freeze = bool(body.get("locked", body.get("freeze", False)))
+                if not addr or raw_v is None or str(raw_v).strip() == "":
+                    return self._send_json({"ok": False, "error": "missing_address_or_value"}, 400)
+                val_num = float(raw_v) if vtype in ("float", "double") else int(float(raw_v))
+                res = ctx.bridge.mem_write(addr, vtype, val_num, freeze=freeze)
+                item = ctx.storage.upsert_mem_watch_item(
+                    address=addr,
+                    label=str(body.get("label") or ""),
+                    value_type=vtype,
+                    last_value=str(raw_v),
+                    locked=freeze,
+                    note=str(body.get("note") or ""),
+                )
+                ctx.storage.log_audit("watchlist_apply", addr, {"value": raw_v, "freeze": freeze, "result": res})
+                return self._send_json({"ok": bool(res.get("ok", True)), "item": item, "write_result": res})
+
+            if path == "/api/v1/hotkeys":
+                enabled_arg = body.get("enabled") if "enabled" in body else None
+                bindings_arg = body.get("bindings") if "bindings" in body else None
+                st = ctx.hotkeys.configure(enabled=enabled_arg, bindings=bindings_arg)
+                ctx.storage.set_setting("hotkeys_config", {
+                    "enabled": st["enabled"],
+                    "bindings": [{"action": b["action"], "combo": b["combo"], "enabled": b["enabled"]} for b in st["bindings"]],
+                })
+                ctx.storage.log_audit("configure_hotkeys", "global_hotkeys", {"enabled": st["enabled"], "registered": st["registered_count"]})
+                return self._send_json(st)
+
+            if path == "/api/v1/hotkeys/trigger":
+                act = str(body.get("action") or "").strip()
+                if not act:
+                    return self._send_json({"ok": False, "error": "missing_action"}, 400)
+                res = ctx.hotkeys.trigger_action(act, source=str(body.get("source") or "ui"))
+                return self._send_json(res)
+
+            if path == "/api/v1/engine_ini/apply":
+                pid = str(body.get("preset_id") or "").strip()
+                res = apply_engine_ini_preset(ctx.bridge.saved_config_dir, pid)
+                ctx.storage.log_audit("engine_ini_apply", pid, res)
+                return self._send_json(res, 200 if res.get("ok") else 400)
+
+            if path == "/api/v1/engine_ini/unmount":
+                res = unmount_engine_ini_tweaks(ctx.bridge.saved_config_dir)
+                ctx.storage.log_audit("engine_ini_unmount", "Engine.ini", res)
+                return self._send_json(res)
 
             # 10. GM & CVar Console
             if path == "/api/v1/gm/exec":
@@ -1164,9 +1439,14 @@ def make_handler_class(ctx: PlatformContext):
                 return self._send_json({
                     "ok": True,
                     "panel": panel,
+                    "diagnostics": compute_substat_diagnostics(panel),
                     "applied_to_entity": bool(body.get("apply_to_entity")),
                     "applied": applied,
                 })
+
+            if path == "/api/v1/character_optimize":
+                res = optimize_character_build(ctx.gamedb, body)
+                return self._send_json(res, 200 if res.get("ok") else 400)
 
             return self._send_json({"ok": False, "error": "unknown_endpoint", "path": path}, 404)
 
@@ -1175,6 +1455,12 @@ def make_handler_class(ctx: PlatformContext):
             qs = parse_qs(parsed.query)
             if parsed.path == "/api/v1/presets" and "id" in qs:
                 ok = ctx.storage.delete_preset(int(qs["id"][0]))
+                return self._send_json({"ok": ok})
+            if parsed.path == "/api/v1/snapshots" and "id" in qs:
+                ok = ctx.storage.delete_snapshot(int(qs["id"][0]))
+                return self._send_json({"ok": ok})
+            if parsed.path == "/api/v1/mem/watchlist" and "id" in qs:
+                ok = ctx.storage.delete_mem_watch_item(int(qs["id"][0]))
                 return self._send_json({"ok": ok})
             return self._send_json({"ok": False, "error": "unknown_delete_endpoint"}, 404)
 
@@ -1193,6 +1479,8 @@ def create_http_server(
     game_root: str = "",
 ) -> tuple[ThreadingHTTPServer, PlatformContext]:
     ctx = PlatformContext(game_root=game_root, bridge_port=bridge_port, db_path=db_path)
+    ctx.bind_host = host
+    ctx.listen_port = port
     handler_cls = make_handler_class(ctx)
     srv = ExclusiveThreadingHTTPServer((host, port), handler_cls)
     return srv, ctx
@@ -1214,13 +1502,49 @@ def _probe_existing_workbench(port: int) -> bool:
     return False
 
 
+def _is_virtual_or_loopback_ip(ip: str) -> bool:
+    return (
+        not ip
+        or ip.startswith("127.")
+        or ip.startswith("169.254.")
+        or ip.startswith("198.18.")
+        or ip.startswith("198.19.")
+        or ip.startswith("0.")
+    )
+
+
 def _get_lan_ip() -> str:
+    """Resolve real Wi-Fi/Ethernet LAN IPv4 while skipping Clash/VPN TUN (198.18.x.x) and loopback."""
+    candidates: List[str] = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = str(info[4][0])
+            if not _is_virtual_or_loopback_ip(ip) and ip not in candidates:
+                candidates.append(ip)
+    except Exception:
+        pass
+
+    # Prefer RFC1918 physical LAN subnets: 192.168.x.x > 10.x.x.x > 172.16-31.x.x
+    for prefix in ("192.168.", "10."):
+        for ip in candidates:
+            if ip.startswith(prefix):
+                return ip
+    for ip in candidates:
+        parts = ip.split(".")
+        if len(parts) == 4 and parts[0] == "172" and 16 <= int(parts[1]) <= 31:
+            return ip
+    if candidates:
+        return candidates[0]
+
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("8.8.8.8", 80))
-            return str(s.getsockname()[0])
+            ip = str(s.getsockname()[0])
+            if not _is_virtual_or_loopback_ip(ip):
+                return ip
     except Exception:
-        return "127.0.0.1"
+        pass
+    return "127.0.0.1"
 
 
 def main() -> None:
@@ -1234,7 +1558,7 @@ def main() -> None:
         except Exception:
             pass
     is_frozen = bool(getattr(sys, "frozen", False))
-    parser = argparse.ArgumentParser(description="Silver Palace Numerical Testing & Live Modification Platform v2.6")
+    parser = argparse.ArgumentParser(description=f"Silver Palace Numerical Testing & Live Modification Platform v{WORKBENCH_VERSION}")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--lan", action="store_true", help="Bind 0.0.0.0 so LAN teammates can open the workbench remotely")
     parser.add_argument("--port", type=int, default=int(os.environ.get("SP_PLATFORM_PORT", "18080")))
@@ -1282,11 +1606,13 @@ def main() -> None:
 
     local_url = f"http://127.0.0.1:{chosen_port}"
     print("=" * 78)
-    print("  白银之城 (Silver Palace) 数值测试与实时调参工作台 v3.0 免安装版")
+    print("  白银之城 (Silver Palace) 数值测试与实时调参工作台 v3.5 增强版")
     print("-" * 78)
     print(f"  本机工作台地址 : {local_url}")
     if bind_host == "0.0.0.0":
-        print(f"  局域网共享地址 : http://{_get_lan_ip()}:{chosen_port}  (同网段电脑/平板可直接访问)")
+        lan_ip = _get_lan_ip()
+        print(f"  局域网工作台   : http://{lan_ip}:{chosen_port}  (同网段电脑/平板直接访问)")
+        print(f"  手机触控遥控页 : http://{lan_ip}:{chosen_port}/remote  (网页顶栏可一键扫码)")
     print(f"  游戏目录定位   : {ctx.bridge.game_root} ({'已就绪' if os.path.exists(ctx.bridge.shipping_exe) or os.path.exists(ctx.bridge.launcher_client_exe) else '启动游戏后将自动识别路径'})")
     print(f"  DataTool 接口  : {local_url}/execute_gm_command/  (100% 兼容 UDataToolClient)")
     print(f"  进程内存桥端口 : 127.0.0.1:{chosen_bridge_port} (双模引擎: 实机外部60Hz内存直连 + 进程内DLL)")
@@ -1307,6 +1633,7 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\n[INFO] 正在关闭测试平台...")
     finally:
+        ctx.hotkeys.shutdown()
         srv.server_close()
 
 
